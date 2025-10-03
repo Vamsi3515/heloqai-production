@@ -167,7 +167,7 @@ export async function POST(req: Request) {
     let invitationUrl = null;
 
     try {
-      const redirectUrl = `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/org-onboarding?orgId=${orgId}`;
+      const redirectUrl = `${process.env.NEXT_PUBLIC_APP_URL_PROD || 'https://heloqai.app'}/org-onboarding?orgId=${orgId}`;
       console.log("Creating invitation with redirect URL:", redirectUrl);
 
       invitation = await clerkClient.invitations.createInvitation({

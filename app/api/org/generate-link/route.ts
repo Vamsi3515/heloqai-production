@@ -21,7 +21,7 @@ export async function POST(req: Request) {
     const { allowedDomains } = await req.json();
 
     // 2. Construct the sharable link
-    const joinLink = `${process.env.NEXT_PUBLIC_APP_URL}/join/${orgId}`;
+    const joinLink = `${process.env.NEXT_PUBLIC_APP_URL_PROD}/join/${orgId}`;
 
     // 3. Save the link and allowed domains to the organisation's document
     const orgRef = db.collection("organisations").doc(orgId);
