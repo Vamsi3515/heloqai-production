@@ -43,6 +43,7 @@ const Footer = () => {
           <div className="flex space-x-6 mt-4 sm:mt-0">
             <Link href="/terms" className="hover:text-white transition-colors">Terms of Service</Link>
             <Link href="/privacy" className="hover:text-white transition-colors">Privacy Policy</Link>
+            <Link href="/cancellations-and-refunds" className="hover:text-white transition-colors">Cancellations & Refunds Policy</Link>
           </div>
         </div>
         
