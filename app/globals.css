@@ -1,0 +1,544 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@plugin '../hero.ts';
+@source '../node_modules/@heroui/theme/dist/**/*.{js,ts,jsx,tsx}';
+@custom-variant dark (&:is(.dark *));
+
+html, body {
+  height: 100vh;
+  margin: 0;
+  padding: 0;
+}
+
+.h-screen {
+  height: 100vh;
+}
+
+:root {
+  --color-myprimary: #054EAF;
+  --color-secondary: #8B5CF6;
+  --color-accent: #10B981;
+  --color-btn: #efe9fc;
+  --color-badge-completed:#8B5CF6;
+  --color-badge:#8B5CF6;
+
+  --color-background: #F9FAFB;
+  --color-surface: #FFFFFF;
+
+  --color-text-primary: #111827;
+  --color-text-secondary: #6B7280;
+
+  --color-border: #E5E7EB;
+
+  --heroui-primary: 215 95% 35%;
+  --heroui-primary-foreground: 0 0% 100%;    
+  --heroui-secondary: 262 83% 67%;            
+  --heroui-accent: 160 64% 40%;               
+
+  --gradient-start: #1e3a8a; 
+  --gradient-end: #3b82f6;
+
+  --color-cardbtn: rgb(43, 111, 247);
+  --color-cardbtn-hover: rgb(37, 34, 122);
+
+   /* New Brand Colors and Gradients for SaaS look in Light Theme */
+  --brand-gradient-start: #3b82f6; /* A vibrant blue */
+  --brand-gradient-end: #a855f7;   /* A matching purple */
+
+  --button-success-start: #22c55e; /* Green for success/start */
+  --button-success-end: #14b8a6;   /* Teal for success/start */
+
+  --button-danger-start: #ef4444;   /* Red for danger/end */
+  --button-danger-end: #ec4899;     /* Pink for danger/end */
+
+  /* Shadcn/UI CSS Custom Properties - Light Mode */
+  --background: 0 0% 100%;
+  --foreground: 222.2 84% 4.9%;
+  --card: 0 0% 100%;
+  --card-foreground: 222.2 84% 4.9%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 222.2 84% 4.9%;
+  --primary: 221.2 83.2% 53.3%;
+  --primary-foreground: 210 40% 98%;
+  --secondary: 210 40% 96%;
+  --secondary-foreground: 222.2 84% 4.9%;
+  --muted: 210 40% 96%;
+  --muted-foreground: 215.4 16.3% 46.9%;
+  --accent: 210 40% 96%;
+  --accent-foreground: 222.2 84% 4.9%;
+  --destructive: 0 84.2% 60.2%;
+  --destructive-foreground: 210 40% 98%;
+  --border: 214.3 31.8% 91.4%;
+  --input: 214.3 31.8% 91.4%;
+  --ring: 221.2 83.2% 53.3%;
+  --radius: 0.5rem;
+}
+
+:root.dark {
+  --color-myprimary: #243041;
+  --color-secondary: #5533a5;
+  --color-accent: #10B981;
+  --color-btn: #3c1e81;
+  --color-badge-completed:#8B5CF6;
+  --color-badge:#054EAF;
+
+  --color-background: #111827;
+  --color-surface: #1F2937;
+
+  --color-text-primary: #F9FAFB;
+  --color-text-secondary: #D1D5DB;
+
+  --color-border: #374151;
+
+  --heroui-primary: 215 55% 12%;
+  --heroui-primary-foreground: 0 0% 100%;
+
+  --gradient-start: #0e1d31;
+  --gradient-end: #03234b;
+
+  --color-cardbtn: rgb(60,30,129);
+  --color-cardbtn-hover: rgb(103,53,220);
+
+  /* Core UI colors for dark mode - adjusted background for consistency with AgentInterview.tsx */
+  /* --color-background: #0D0D0D; Deep dark background, matching AgentInterview.tsx */
+  --color-surface: #1A1C20;   /* Slightly lighter dark for cards/elements */
+
+  /* New Brand Colors and Gradients for SaaS look in Dark Theme */
+  --brand-gradient-start: #818cf8; /* Light blue/indigo */
+  --brand-gradient-end: #a78bfa;   /* Light purple */
+
+  --button-success-start: #4ade80; /* Brighter green for success/start */
+  --button-success-end: #2dd4bf;   /* Brighter teal for success/start */
+
+  --button-danger-start: #f87171;   /* Brighter red for danger/end */
+  --button-danger-end: #fb7185;     /* Brighter pink for danger/end */
+
+  /* Shadcn/UI CSS Custom Properties - Dark Mode */
+  --background: 222.2 84% 4.9%;
+  --foreground: 210 40% 98%;
+  --card: 222.2 84% 4.9%;
+  --card-foreground: 210 40% 98%;
+  --popover: 222.2 84% 4.9%;
+  --popover-foreground: 210 40% 98%;
+  --primary: 217.2 91.2% 59.8%;
+  --primary-foreground: 222.2 84% 4.9%;
+  --secondary: 217.2 32.6% 17.5%;
+  --secondary-foreground: 210 40% 98%;
+  --muted: 217.2 32.6% 17.5%;
+  --muted-foreground: 215 20.2% 65.1%;
+  --accent: 217.2 32.6% 17.5%;
+  --accent-foreground: 210 40% 98%;
+  --destructive: 0 62.8% 30.6%;
+  --destructive-foreground: 210 40% 98%;
+  --border: 217.2 32.6% 17.5%;
+  --input: 217.2 32.6% 17.5%;
+  --ring: 224.3 76.3% 94.1%;
+}
+
+.bg-themebackground {
+  background-color: var(--color-background);
+}
+
+.bg-surface {
+  background-color: var(--color-background);
+}
+
+.badge{
+  @apply text-white bg-[var(--color-badge)]
+}
+
+body {
+  background-color: var(--color-background);
+  background-attachment: scroll;
+  color: var(--color-text-primary);
+  /* font-family: system-ui, sans-serif; */
+  font-family: 'Inter', sans-serif;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  transition: background-color 0.4s ease, color 0.4s ease;
+}
+
+.button-primary {
+  background-color: var(--color-primary);
+  color: #fff;
+  padding: 0.6rem 1.2rem;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 500;
+  transition: background-color 0.2s ease;
+}
+
+.button-primary:hover {
+  background-color: var(--color-primary-hover);
+}
+
+.card-bottom{
+  @apply flex flex-row items-center justify-between m-5;
+}
+
+.card-btn{
+  @apply bg-[var(--color-cardbtn)] text-white rounded-2xl px-3 py-2 hover:bg-[var(--color-cardbtn-hover)];
+}
+
+h2 {
+  @apply text-2xl font-bold text-white mb-4 max-sm:text-xl;
+}
+
+h3 {
+  @apply text-2xl font-bold text-gray-900 dark:text-white mb-4 max-sm:text-xl;
+}
+
+h4{
+  @apply text-xl font-bold text-gray-700 dark:text-white mb-4 max-sm:text-xl;
+}
+
+.card {
+  @apply w-full max-w-[330px] sm:max-w-full h-auto
+    rounded-2xl
+    shadow-md hover:shadow-xl 
+    transition-shadow duration-300 
+    flex flex-col justify-between 
+    relative 
+    bg-white 
+    dark:bg-[var(--gradient-end)]
+    border border-gray-200 dark:border-none
+    text-black dark:text-white;
+}
+
+.theme-text{
+  @apply text-black dark:text-white
+}
+
+.theme-bg{
+  @apply text-white dark:text-black bg-black dark:bg-white
+}
+
+.card-head{
+  @apply px-6 py-8 w-full rounded-b-xl
+}
+
+.tech-tooltip {
+  @apply absolute bottom-full mb-1 hidden group-hover:flex px-2 py-1 text-xs text-white bg-gray-700 rounded-md shadow-md;
+}
+
+.call-card {
+  @apply flex sm:flex-row flex-col gap-10 items-center justify-between w-full bg-gradient-to-r from-[var(--gradient-start)] to-[var(--gradient-end)];
+}
+
+.card-interviewer {
+  @apply flex-center flex-col gap-2 p-7 h-[400px] rounded-lg border-2 border-primary-200/50 flex-1 sm:basis-1/2 w-full;
+}
+
+.avatar {
+    @apply z-10 flex items-center justify-center bg-gray-800 dark:bg-white rounded-full size-[120px] relative;
+}
+
+.animation-speak {
+  @apply absolute inline-flex size-5/6 animate-ping rounded-full bg-white dark:bg-primary-400 opacity-75;
+}
+
+.card-border {
+  @apply border-gradient p-0.5 rounded-2xl w-fit;
+}
+
+.card-content {
+    @apply z-10 flex items-center justify-center bg-gray-800 dark:bg-white rounded-full size-[120px] relative;
+}
+
+.btn-call {
+  @apply inline-block px-7 py-3 font-bold text-sm leading-5 text-white transition-colors duration-150 bg-success-600 dark:bg-success-200 border border-transparent rounded-full shadow-sm focus:outline-none focus:shadow-2xl active:bg-success-700 hover:bg-success-700 dark:active:bg-success-100 dark:hover:bg-success-100 min-w-28 cursor-pointer items-center justify-center overflow-visible;
+
+  .span {
+    @apply bg-success-100 h-[85%] w-[65%];
+  }
+}
+
+.btn-disconnect {
+  @apply inline-block px-7 py-3 text-sm font-bold leading-5 text-white transition-colors duration-150 bg-red-500 border border-transparent rounded-full shadow-sm focus:outline-none focus:shadow-2xl active:bg-red-400 hover:bg-red-400 min-w-28;
+}
+
+.transcript-border {
+  @apply shadow-xl dark:border-gradient p-0.5 rounded-2xl w-full md:w-6/10 mt-5 m-auto;
+
+  .transcript {
+    @apply bg-white dark:dark-gradient rounded-2xl min-h-12 px-5 py-3 flex items-center justify-center;
+
+    p {
+      @apply text-lg text-center text-black dark:text-white;
+    }
+  }
+}
+
+/* 
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  p {
+    @apply text-light-100;
+  }
+  h2 {
+    @apply text-3xl font-semibold;
+  }
+  h3 {
+    @apply text-2xl font-semibold;
+  }
+  ul {
+    @apply list-disc list-inside;
+  }
+  li {
+    @apply text-light-100;
+  }
+}
+
+@layer components {
+  .btn-call {
+    @apply inline-block px-7 py-3 font-bold text-sm leading-5 text-white transition-colors duration-150 bg-success-100 border border-transparent rounded-full shadow-sm focus:outline-none focus:shadow-2xl active:bg-success-200 hover:bg-success-200 min-w-28 cursor-pointer items-center justify-center overflow-visible;
+
+    .span {
+      @apply bg-success-100 h-[85%] w-[65%];
+    }
+  }
+
+  .btn-disconnect {
+    @apply inline-block px-7 py-3 text-sm font-bold leading-5 text-white transition-colors duration-150 bg-destructive-100 border border-transparent rounded-full shadow-sm focus:outline-none focus:shadow-2xl active:bg-destructive-200 hover:bg-destructive-200 min-w-28;
+  }
+
+  .btn-upload {
+    @apply flex min-h-14 w-full items-center justify-center gap-1.5 rounded-md;
+  }
+  .btn-primary {
+    @apply w-fit !bg-primary-200 !text-dark-100 hover:!bg-primary-200/80 !rounded-full !font-bold px-5 cursor-pointer min-h-10;
+  }
+  .btn-secondary {
+    @apply w-fit !bg-dark-200 !text-primary-200 hover:!bg-dark-200/80 !rounded-full !font-bold px-5 cursor-pointer min-h-10;
+  }
+
+  .btn-upload {
+    @apply bg-dark-200 rounded-full min-h-12 px-5 cursor-pointer border border-input  overflow-hidden;
+  }
+
+  .card-border {
+    @apply border-gradient p-0.5 rounded-2xl w-fit;
+  }
+
+  .card {
+    @apply dark-gradient rounded-2xl min-h-full;
+  }
+
+  .form {
+    @apply w-full;
+
+    .label {
+      @apply !text-light-100 !font-normal;
+    }
+
+    .input {
+      @apply !bg-dark-200 !rounded-full !min-h-12 !px-5 placeholder:!text-light-100;
+    }
+
+    .btn {
+      @apply !w-full !bg-primary-200 !text-dark-100 hover:!bg-primary-200/80 !rounded-full !min-h-10 !font-bold !px-5 cursor-pointer;
+    }
+  }
+
+  .call-view {
+    @apply flex sm:flex-row flex-col gap-10 items-center justify-between w-full;
+
+    h3 {
+      @apply text-center text-primary-100 mt-5;
+    }
+
+    .card-interviewer {
+      @apply flex-center flex-col gap-2 p-7 h-[400px] blue-gradient-dark rounded-lg border-2 border-primary-200/50 flex-1 sm:basis-1/2 w-full;
+    }
+
+    .avatar {
+      @apply z-10 flex items-center justify-center blue-gradient rounded-full size-[120px] relative;
+
+      .animate-speak {
+        @apply absolute inline-flex size-5/6 animate-ping rounded-full bg-primary-200 opacity-75;
+      }
+    }
+
+    .card-border {
+      @apply border-gradient p-0.5 rounded-2xl flex-1 sm:basis-1/2 w-full h-[400px] max-md:hidden;
+    }
+
+    .card-content {
+      @apply flex flex-col gap-2 justify-center items-center p-7 dark-gradient rounded-2xl min-h-full;
+    }
+  }
+
+  .transcript-border {
+    @apply border-gradient p-0.5 rounded-2xl w-full;
+
+    .transcript {
+      @apply dark-gradient rounded-2xl  min-h-12 px-5 py-3 flex items-center justify-center;
+
+      p {
+        @apply text-lg text-center text-white;
+      }
+    }
+  }
+
+  .section-feedback {
+    @apply flex flex-col gap-8 max-w-5xl mx-auto max-sm:px-4 text-lg leading-7;
+
+    .buttons {
+      @apply flex w-full justify-evenly gap-4 max-sm:flex-col max-sm:items-center;
+    }
+  }
+
+  .auth-layout {
+    @apply flex items-center justify-center mx-auto max-w-7xl min-h-screen max-sm:px-4 max-sm:py-8;
+  }
+
+  .root-layout {
+    @apply flex mx-auto max-w-7xl flex-col gap-12 my-12 px-16 max-sm:px-4 max-sm:my-8;
+  }
+
+  .card-cta {
+    @apply flex flex-row blue-gradient-dark rounded-3xl px-16 py-6 items-center justify-between max-sm:px-4;
+  }
+
+  .interviews-section {
+    @apply flex flex-wrap gap-4 max-lg:flex-col w-full items-stretch;
+  }
+
+  .interview-text {
+    @apply text-lg text-center text-white;
+  }
+
+  .progress {
+    @apply h-1.5 text-[5px] font-bold bg-primary-200 rounded-full flex-center;
+  }
+
+  .tech-tooltip {
+    @apply absolute bottom-full mb-1 hidden group-hover:flex px-2 py-1 text-xs text-white bg-gray-700 rounded-md shadow-md;
+  }
+
+  .card-interview {
+    @apply dark-gradient rounded-2xl min-h-full flex flex-col p-6 relative overflow-hidden gap-10 justify-between;
+
+    .badge-text {
+      @apply text-sm font-semibold capitalize;
+    }
+  }
+} */
+
+@utility dark-gradient {
+  @apply bg-gradient-to-b from-[#1A1C20] to-[#08090D];
+}
+
+@utility border-gradient {
+  @apply bg-gradient-to-b from-[#4B4D4F] to-[#4B4D4F33];
+}
+
+/* @utility pattern {
+  @apply bg-[url('/pattern.png')] bg-top bg-no-repeat;
+} */
+
+@utility blue-gradient-dark {
+  @apply bg-gradient-to-b from-[#171532] to-[#08090D];
+}
+
+@utility blue-gradient {
+  @apply bg-gradient-to-l from-[#FFFFFF] to-[#CAC5FE];
+}
+
+@utility flex-center {
+  @apply flex items-center justify-center;
+}
+
+@utility animate-fadeIn {
+  animation: fadeIn 0.3s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Animation for background blobs */
+.animate-blob {
+  animation: blob 7s infinite;
+}
+
+.animation-delay-2000 {
+  animation-delay: 2s;
+}
+.animation-delay-4000 {
+  animation-delay: 4s;
+}
+
+@keyframes blob {
+  0%, 100% {
+    transform: translate(0, 0) scale(1);
+  }
+  33% {
+    transform: translate(30px, -50px) scale(1.1);
+  }
+  66% {
+    transform: translate(-20px, 20px) scale(0.9);
+  }
+}
+
+/* bouncing dots */
+.bouncing-loader {
+  display: flex;
+  justify-content: center;
+}
+
+.bouncing-loader > div {
+  width: 12px;
+  height: 12px;
+  margin: 3px 6px;
+  border-radius: 50%;
+  background-color: #a3a1a1;
+  opacity: 1;
+  animation: bouncing-loader 0.6s infinite alternate;
+}
+
+@keyframes bouncing-loader {
+  to {
+    opacity: 0.1;
+    transform: translateY(-16px);
+  }
+}
+
+.bouncing-loader > div:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.bouncing-loader > div:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+/* Feedback Print */
+.pdf-fallback-colors, .pdf-fallback-colors * {
+  color: #334155 !important;
+  background-color: #fff !important;
+  border-color: #e5e7eb !important;
+  box-shadow: none !important;
+}
+
+@media print {
+  * {
+    color: #334155 !important; /* fallback to Tailwind slate-700 */
+    background-color: #fff !important;
+  }
+}

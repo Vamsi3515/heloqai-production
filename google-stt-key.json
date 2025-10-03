@@ -1,0 +1,13 @@
+{
+  "type": "service_account",
+  "project_id": "eloquai",
+  "private_key_id": "4f0a4696b3251a2b100455d9a75604baad0c59ae",
+  "private_key": "-----BEGIN PRIVATE KEY-----\nMIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQCRhMhMUTCN780D\nqeFQE/pMfs6Qu3KiGeceOKFkVwrAeNshTWMyOg2ayq0n++9/QcyjRjnJ+q3m6zlW\nQlq/eoimNSOXV1ePJy7TCTLjz9MDWXOYIsgShGbJMNZHchMpiQK+itoqOxlPXKRU\nyv5ZUHedCgkOa7BBzqpDUihYSxfuWubgRsWq3pYFudOs/rK3OcYojs2HeLq+ruiW\naNhbDSmgDjOskO2/iZBxmdwvvxEPBXEHidQGi63e0Ues+2WPjrFA3E9mlz6zZfs7\nfMPF5Au/9X6VSiYBWLe1CShDUPoTHAnL3AAQ+qwSOUo7vmDEWK2dYOuj9xcoQGzD\no9ixW7o/AgMBAAECggEALkaEj8ht4WU11Als7lM8EKFuvRXvEV+dYL3vjQIlGCoW\nvVNnzSwq8WOshv+WHOjm07FcZT/Dl6CL/kNhqmykEf7qD5Gl9Y8nU9MkDNAlMXZ7\nzRCagVD7gtV1/whm0ZmRdtifIjjjBprWY2SeV/a/4v+y+5QBXBwFhx0UWWef95sT\n3RbE9WByaqCLyv/FtXcVNNm98nIBjrl+CnIqTH09NXVdLSoI9CrVYToLYP6ghR8X\nPosRmQqR3PD6bj5vs7vTpH7FKA2ytUWZC5dw0bVyjpT3YZxmTA1TH/wppOCGiTmY\n8p6lTK0bEoq6kOhPbCYPyXC6hlYcCxx8eNuLtLjvMQKBgQDJRDrnxofCazhE63wY\nTL1Q/+az273lsWFBjvVgJGcz6b/SnZ/9O8CLextLr22CDB4Vz4WeRH77kCMK43YG\nC1E3ssh2wNn32JsMZDueCR6U8pid5bwQlQ8fT1yM8Ce9Ck0O9zlJXbnUdICOhDMx\n0NKbaw9bDawPnCtqoct12LKCSQKBgQC5F3/1FNRRMF1wZY+2l2KE26CosoXtYGaE\nYM+TAgs3W9f1ZkMHT3j2ExXKjW/xD6ilCOSm6X1i5pFau0k73ik2+X3R9IC43ssZ\n3hclKIGn7423nXCH3/paNuIIOs0FcUP9eAkSqaSDdDr/jQHses7Z+y8cLP3GJbFY\nZRW16ozYRwKBgHQmUQxDEUPM1qtHbtUjLDobhEsVrDBrPmI0Gz1BpOFbq1zjpFni\n6spT4Du8YKklTxNtMIJWqyWIWADHpev1CgjnvzJxNxkGQuxSx+j7AFAa9KJi2zaC\nnziFdzbKvVQmJrRVThUd5slJ9orIljbQeUpB7ZmxeTOE/7VI6/71cIcpAoGBAK4b\nvPH9tfrpU/v2jUlk/feb4XTO+cxhcg30Q042Dfb1HiBpIYQu7coMCeOPSE2qPSmB\nRBT+bkQqP3Dp2+nFAWAFMKXfKXa9nK+oin0ZrV0bqmOeZcxqlEVoexbiuRj1gs9b\nqq0zht1g6F6bdcPNgebqsVX/vHg33KsZ62JEUFjhAoGAN6OPyQQdT/ae4FKCPaBm\n6PhP11ljMuRB1EHzvf5DwV4EduM47pWy9MRulYHd6BTflB1H6QJD/yZzPdM+l/Op\np8hVykCoSWz7YliZxXIwHm3YjxrL+oVUo67WoiumQFWIo1HYjbiWVD7Mt2yqTzA/\n1tynaDL7AJEsgZG1XI5T7pg=\n-----END PRIVATE KEY-----\n",
+  "client_email": "eloquai-stt@eloquai.iam.gserviceaccount.com",
+  "client_id": "102844597466921738886",
+  "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+  "token_uri": "https://oauth2.googleapis.com/token",
+  "auth_provider_x509_cert_url": "https://www.googleapis.com/oauth2/v1/certs",
+  "client_x509_cert_url": "https://www.googleapis.com/robot/v1/metadata/x509/eloquai-stt%40eloquai.iam.gserviceaccount.com",
+  "universe_domain": "googleapis.com"
+}
