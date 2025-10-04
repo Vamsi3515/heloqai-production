@@ -207,8 +207,10 @@ const AIFeedbackPage: React.FC<AIFeedbackPageProps> = ({ orgId, mode }) => {
     const run = async () => {
       if (!id || !user?.id) return;
       try {
+        // URL-encode the company name to match Firebase document naming convention
+        const encodedCompanyName = encodeURIComponent(companyName ?? "general");
         const res = await fetch(
-          `/api/feedback/fetchFeedback/${companyName ?? "general"}/${id}`,
+          `/api/feedback/fetchFeedback/${encodedCompanyName}/${id}`,
           {
             headers: { "x-user-id": user.id },
           }
