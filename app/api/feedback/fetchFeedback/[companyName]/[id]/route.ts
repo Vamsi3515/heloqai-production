@@ -15,13 +15,15 @@ export async function GET(req: NextRequest, { params }: { params: { id: string, 
       );
     }
 
+    const encodedCompanyName = encodeURIComponent(companyName);
+
     const feedbackRef = db
       .collection("users")
       .doc(uid)
       .collection("conversations")
       .doc(conversationId)
       .collection("feedback")
-      .doc(companyName);
+      .doc(encodedCompanyName);
 
     const doc = await feedbackRef.get();
 
