@@ -30,7 +30,7 @@ export default function JoinOrgPage({
 
       <SignedOut>
         <div className="text-center mb-8">
-          <h6 className="text-2xl font-bold">Join Organisation</h6>
+          <h6 className="text-2xl font-bold theme-text">Join Organisation</h6>
           <p className="text-slate-600">
             Create an account or sign in to accept your invitation.
           </p>
@@ -61,7 +61,7 @@ function RedirectToComplete({ orgId }: { orgId: string }) {
 
   return (
     <div className="text-center">
-      <h6 className="text-2xl font-semibold">Redirecting...</h6>
+      <h6 className="text-2xl font-semibold theme-text">Redirecting...</h6>
       <p>Please wait while we add you to the organisation.</p>
       <p className="text-sm text-red-500">
         Do not close this tab or navigate away.
