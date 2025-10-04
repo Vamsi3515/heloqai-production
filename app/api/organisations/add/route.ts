@@ -24,10 +24,10 @@ const BUSINESS_PLANS: { [key: string]: any } = {
     users: 200,
     interviews: 1000,
     personalisedInterviews: 1500,
-    duration: 30,
+    duration: 20,
     features: {
       maxInterviews: 1000,
-      maxDuration: 30,
+      maxDuration: 20,
       maxUsers: 200,
       maxPersonalisedInterviews: 1500,
       feedbackType: "full",

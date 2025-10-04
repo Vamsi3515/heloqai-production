@@ -387,7 +387,7 @@ const Subscribe = ({
       valueProp: "Start small, scale fast.",
       users: "200",
       interviews: "1,000",
-      duration: "30 minutes",
+      duration: "20 minutes",
       features: [
         "Create Upto 1500 Personalised Interviews",
         "Role-based feedback",
