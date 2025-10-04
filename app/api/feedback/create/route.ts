@@ -27,8 +27,10 @@ export async function POST(req: NextRequest) {
       createdAt: new Date(),
     });
 
+    const decodedCompanyName = decodeURIComponent(companyName);
+
     await conversationRef.update({
-      [`companies.${companyName}.attempted`]: true,
+      [`companies.${decodedCompanyName}.attempted`]: true,
     });
 
     return new Response(JSON.stringify({ success: true, conversationId }), { status: 200 });
