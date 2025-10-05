@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Twitter, Linkedin, Instagram } from 'lucide-react';
+import { Twitter, Linkedin, Instagram, Youtube } from 'lucide-react';
 
 const Footer = () => {
   return (
@@ -19,14 +19,17 @@ const Footer = () => {
 
           <div className="flex flex-col items-center md:items-end space-y-4">
             <div className="flex space-x-5">
-              <a href="#" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">
+              <a href="https://x.com/heloqai" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">
                 <Twitter />
               </a>
-              <a href="#" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">
+              <a href="https://www.linkedin.com/company/heloqai" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">
                 <Linkedin />
               </a>
-              <a href="#" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">
+              <a href="https://www.instagram.com/heloqai.app/" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">
                 <Instagram />
+              </a>
+              <a href="https://www.youtube.com/@heloqai" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">
+                <Youtube />
               </a>
             </div>
             <a 

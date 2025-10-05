@@ -166,7 +166,6 @@ const PricingSection = () => {
         "Create Upto 40 Personalised Interviews",
         "Complete Feedback Suite",
         "Question-By-Question Analysis",
-        "AI Resume Scoring",
       ],
       cta: "Get Access",
       popular: true,
@@ -193,7 +192,6 @@ const PricingSection = () => {
       features: [
         "Create Upto 1500 Personalised Interviews",
         "Role-based feedback",
-        "Resume scoring (Lite)",
       ],
       ctaText: "Subscribe",
       priceData: { planId: "YOUR_BUSINESS_STARTUP_PLAN_ID" },
@@ -210,8 +208,7 @@ const PricingSection = () => {
       features: [
         "Create Upto 2000 Personalised Interviews",
         "Full feedback + scores",
-        "Communication training",
-        "Team performance analytics",
+        "Admin dashboard access",
       ],
       ctaText: "Subscribe",
       priceData: { planId: "YOUR_BUSINESS_GROWTH_PLAN_ID" },
@@ -228,8 +225,6 @@ const PricingSection = () => {
       features: [
         "Create Upto 3000 Personalised Interviews",
         "Admin dashboard access",
-        "Voice communication assistant",
-        "Full resume scoring",
       ],
       ctaText: "Subscribe",
       priceData: { planId: "YOUR_BUSINESS_ELITE_PLAN_ID" },
