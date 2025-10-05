@@ -4,6 +4,7 @@ import "./globals.css";
 import { Providers } from "./providers";
 import { FirebaseAuthSync } from "@/components/helper/FirebaseAuthSync";
 import { SpeedInsights } from "@vercel/speed-insights/next"
+import { Analytics } from "@vercel/analytics/next"
 
 const monaSans = Mona_Sans({
   variable: "--font-mona-sans",
