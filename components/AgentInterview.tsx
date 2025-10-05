@@ -25,6 +25,7 @@ import { AIFeedbackData } from "@/types";
 import { useSubscription } from "@/hooks/useSubscription";
 import LimitReachedNotifier from "./InterviewLimitReachedNotifier";
 import { useDeviceType } from "@/hooks/useDeviceType";
+import VoiceAssistantInstructionsModal from "./VoiceAssistantInstructionsModal";
 interface ChatMessage {
   role: "user" | "model";
   parts: { text: string }[];
@@ -107,6 +108,7 @@ const AgentInterview: React.FC<AgentInterviewProps> = ({
   const [showCaptions, setShowCaptions] = useState(true);
   const systemPromptRef = useRef<string | null>(null);
   const deviceType = useDeviceType();
+  const [showInstructionsModal, setShowInstructionsModal] = useState(false);
 
   const stopAllAudio = useCallback(() => {
     if (currentPlayingAudioRef.current) {
@@ -917,7 +919,7 @@ const AgentInterview: React.FC<AgentInterviewProps> = ({
     }
   };
 
-  const handleStartInterview = async () => {
+  const actualStartInterview = async () => {
     if (loading) return;
     if (subscription?.remainingInterviews! < 1 && remainingFlexiCredits! < 1) {
       exitFullScreen();
@@ -964,6 +966,21 @@ const AgentInterview: React.FC<AgentInterviewProps> = ({
       ]);
     }
   };
+
+  const handleStartInterview = () => {
+    // Show instructions modal first instead of starting directly
+    setShowInstructionsModal(true);
+  };
+
+  const handleInstructionsGotIt = useCallback(() => {
+    setShowInstructionsModal(false);
+    actualStartInterview();
+  }, []);
+
+  const handleInstructionsClose = useCallback(() => {
+    setShowInstructionsModal(false);
+    // Do not start interview when cancelled - this prevents unnecessary API calls and credit deduction
+  }, []);
 
   const handleEndCallClick = useCallback(() => {
     exitFullScreen();
@@ -1443,6 +1460,13 @@ const AgentInterview: React.FC<AgentInterviewProps> = ({
           </Modal>
         </>
       )}
+
+      {/* Voice Assistant Instructions Modal */}
+      <VoiceAssistantInstructionsModal
+        isOpen={showInstructionsModal}
+        onClose={handleInstructionsClose}
+        onGotIt={handleInstructionsGotIt}
+      />
     </div>
   );
 };

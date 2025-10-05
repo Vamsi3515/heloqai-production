@@ -16,6 +16,7 @@ import LimitReachedNotifier from "@/components/InterviewLimitReachedNotifier";
 import { Commet } from "react-loading-indicators";
 import InterviewCreateLimitReachedNotifier from "@/components/InterviewCreateLimitReachedNotifier";
 import { useUserType } from "@/components/providers/UserTypeContext";
+import VoiceAssistantInstructionsModal from "@/components/VoiceAssistantInstructionsModal";
 
 interface DashboardProps {
   orgId?: string;
@@ -50,6 +51,7 @@ const Dashboard: React.FC<DashboardProps> = ({ orgId, mode }) => {
     "granted" | "denied" | "prompt" | "unknown"
   >("unknown");
   const { isOrgUser, organisationId, isUserLoading } = useUserType();
+  const [showInstructionsModal, setShowInstructionsModal] = useState(false);
 
   useEffect(() => {
     setHasAnimated(false);
@@ -266,14 +268,24 @@ const Dashboard: React.FC<DashboardProps> = ({ orgId, mode }) => {
       return;
     }
   
-    setIsAssistantVisible(true);
-    requestMicPermission();
+    // Show instructions modal first
+    setShowInstructionsModal(true);
   }, [
     loading,
     isUserLoading,
     subscription,
     remainingFlexiPersonalisedInterviews,
   ]);
+
+  const handleInstructionsGotIt = useCallback(() => {
+    setShowInstructionsModal(false);
+    setIsAssistantVisible(true);
+    requestMicPermission();
+  }, []);
+
+  const handleInstructionsClose = useCallback(() => {
+    setShowInstructionsModal(false);
+  }, []);
 
   const handleCloseVoiceAssistant = useCallback((interviewCreated: boolean) => {
     setIsAssistantVisible(false);
@@ -476,6 +488,13 @@ const Dashboard: React.FC<DashboardProps> = ({ orgId, mode }) => {
           isOrgUser={isOrgUser}
         />
       )}
+
+      {/* Voice Assistant Instructions Modal */}
+      <VoiceAssistantInstructionsModal
+        isOpen={showInstructionsModal}
+        onClose={handleInstructionsClose}
+        onGotIt={handleInstructionsGotIt}
+      />
     </div>
   );
 };
