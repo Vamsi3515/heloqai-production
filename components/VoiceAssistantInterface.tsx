@@ -48,7 +48,7 @@ const prompt = `
   - Type of interview (technical, behavioral, or mixed)
   - Preferred companies (optional)
   - Relevant tech stack (optional)
-  - Preferred duration (default 3 minutes)
+  - Preferred duration (default strictly 3 minutes only if not mentioned)
   - Salary expectations (optional)
 
   Once all information is collected, end the conversation with a short, friendly confirmation.
@@ -346,7 +346,7 @@ const VoiceAssistantInterface: React.FC<{
                             <"company2">: { "attempted": false }
                           } (if no company mentioned then just add 1 or 2 random relevent companies ),
                             "techstack": ["<Tech1>", "<Tech2>"],
-                            "duration": "<X minutes>"
+                            "duration": "<X minutes> (default strictly 3 minutes only if not mentioned)"
                           }
                           `,
                       },
