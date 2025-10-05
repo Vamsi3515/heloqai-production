@@ -224,6 +224,7 @@ const PricingSection = () => {
       duration: "30 minutes",
       features: [
         "Create Upto 3000 Personalised Interviews",
+        "Full feedback + scores",
         "Admin dashboard access",
       ],
       ctaText: "Subscribe",
