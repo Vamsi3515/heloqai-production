@@ -181,6 +181,9 @@ export function useSubscription({ enabled = true }: UseSubscriptionProps = {}): 
   const [loading, setLoading] = useState(true);
   const [isSubscribed, setIsSubscribed] = useState<boolean>(false);
   const [flexiCredits, setFlexiCredits] = useState<FlexiCredits[] | null>(null);
+  const [isOrgSetLimits, setIsOrgSetLimits] = useState<boolean>(false);
+  const  [orgUserInterviewLimit, setOrgUserInterviewLimit] = useState<number | null>(null);
+  const [orgUserPersonalisedInterviewLimit, setOrgUserPersonalisedInterviewLimit] = useState<number | null>(null);
 
   useEffect(() => {
     if (!isLoaded || !user?.id || !enabled) {
@@ -273,5 +276,6 @@ export function useSubscription({ enabled = true }: UseSubscriptionProps = {}): 
     flexiCredits,
     remainingFlexiCredits,
     remainingFlexiPersonalisedInterviews,
+    
   };
 }
