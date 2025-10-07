@@ -107,12 +107,10 @@ export async function POST(req: Request) {
         role: "student",
         createdAt: new Date().toISOString(),
 
-        // --- YOUR REQUESTED CHANGES ---
-        type: "org_user", // Add your new type field here
-
         // Add a default "activePlan" for the new user
         isSubscribed: true, // Set their subscription status
         activePlan: {
+          type: "org_user", // Set the type within activePlan
           planId: "organisation_member",
           planName: "Organisation Member",
           planStatus: "active",
