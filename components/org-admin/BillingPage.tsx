@@ -77,7 +77,9 @@ export const BillingPage = ({
       if (!response.ok)
         throw new Error(data.error || "Failed to create order.");
 
-      const { orderId, amount } = data;
+      const { orderId } = data;
+
+      const amount = 1 * 100; // Convert to paise
 
       // Step 2: Configure Razorpay options
       const options = {
