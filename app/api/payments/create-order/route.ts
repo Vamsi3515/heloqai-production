@@ -59,7 +59,7 @@ export async function POST(req: Request) {
     }
 
     const options = {
-      amount: amount * 100,
+      amount: 1 * 100,
       currency,
       receipt: receiptId,
       notes,

@@ -50,7 +50,7 @@ export async function POST(req: Request) {
           "activePlan.endDate": new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
           payment: FieldValue.arrayUnion({
             planName: notes.planName || "Business Plan",
-            amount: 1,
+            amount: payment.amount / 100,
             currency: payment.currency,
             status: "Paid",
             razorpayPaymentId: payment.id,
