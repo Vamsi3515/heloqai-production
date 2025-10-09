@@ -19,27 +19,27 @@ export async function POST(req: NextRequest) {
     }
 
     // Available male voices for random selection
-    const maleVoices = [
-      { languageCode: 'en-AU', name: 'en-AU-Standard-B' },
-      { languageCode: 'en-IN', name: 'en-IN-Standard-B' },
-      { languageCode: 'en-GB', name: 'en-GB-Standard-B' },
-      { languageCode: 'en-GB', name: 'en-GB-Standard-D' },
-      { languageCode: 'en-GB', name: 'en-GB-Studio-B' },
-      { languageCode: 'en-US', name: 'en-US-Standard-A' },
-      { languageCode: 'en-US', name: 'en-US-Standard-B' },
-      { languageCode: 'en-US', name: 'en-US-Standard-D' },
-    ];
+    // const maleVoices = [
+    //   { languageCode: 'en-AU', name: 'en-AU-Standard-B' },
+    //   { languageCode: 'en-IN', name: 'en-IN-Standard-B' },
+    //   { languageCode: 'en-GB', name: 'en-GB-Standard-B' },
+    //   { languageCode: 'en-GB', name: 'en-GB-Standard-D' },
+    //   { languageCode: 'en-GB', name: 'en-GB-Studio-B' },
+    //   { languageCode: 'en-US', name: 'en-US-Standard-A' },
+    //   { languageCode: 'en-US', name: 'en-US-Standard-B' },
+    //   { languageCode: 'en-US', name: 'en-US-Standard-D' },
+    // ];
 
-    // Randomly select a voice
-    const randomVoice = maleVoices[Math.floor(Math.random() * maleVoices.length)];
+    // // Randomly select a voice
+    // const randomVoice = maleVoices[Math.floor(Math.random() * maleVoices.length)];
 
         //High Quality Voice = en-AU-Chirp3-HD-Algenib
 
     const [response] = await client.synthesizeSpeech({
       input: { text },
       voice: {
-        languageCode: randomVoice.languageCode,
-        name: randomVoice.name,
+        languageCode: 'en-US',
+        name: 'en-US-Standard-D',
         ssmlGender: 'MALE',
       },
       audioConfig: {
