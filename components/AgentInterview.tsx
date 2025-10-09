@@ -25,7 +25,6 @@ import { AIFeedbackData } from "@/types";
 import { useSubscription } from "@/hooks/useSubscription";
 import LimitReachedNotifier from "./InterviewLimitReachedNotifier";
 import { useDeviceType } from "@/hooks/useDeviceType";
-import VoiceAssistantInstructionsModal from "./VoiceAssistantInstructionsModal";
 interface ChatMessage {
   role: "user" | "model";
   parts: { text: string }[];
@@ -46,13 +45,7 @@ interface AgentInterviewProps {
   isUserLoading: boolean;
 }
 
-const AgentInterview: React.FC<AgentInterviewProps> = ({
-  orgId,
-  mode,
-  isOrgUser,
-  organisationId,
-  isUserLoading,
-}) => {
+const AgentInterview: React.FC<AgentInterviewProps> = ({ orgId, mode, isOrgUser, organisationId, isUserLoading }) => {
   const [callStatus, setCallStatus] = useState<CallStatus>(CallStatus.INACTIVE);
   const [displayMessages, setDisplayMessages] = useState<string[]>([]);
   const [geminiChatHistory, setGeminiChatHistory] = useState<ChatMessage[]>([]);
@@ -87,7 +80,6 @@ const AgentInterview: React.FC<AgentInterviewProps> = ({
     targetRef,
     isDisabled: !showEndCallConfirm,
   });
-  const [isFeedbackGenerating, setIsFeedbackGenerating] = useState(false);
 
   const { userId } = useAuth();
   const { user } = useUser();
@@ -108,7 +100,6 @@ const AgentInterview: React.FC<AgentInterviewProps> = ({
   const [showCaptions, setShowCaptions] = useState(true);
   const systemPromptRef = useRef<string | null>(null);
   const deviceType = useDeviceType();
-  const [showInstructionsModal, setShowInstructionsModal] = useState(false);
 
   const stopAllAudio = useCallback(() => {
     if (currentPlayingAudioRef.current) {
@@ -121,6 +112,12 @@ const AgentInterview: React.FC<AgentInterviewProps> = ({
     }
     stopMicStream();
   }, []);
+
+  useEffect(() => {
+    if (subscription) {
+      console.log("Subscription log: ", subscription);
+    }
+  }, [subscription]);
 
   //subscription expiry validation
   useEffect(() => {
@@ -202,15 +199,19 @@ const AgentInterview: React.FC<AgentInterviewProps> = ({
   }, []);
 
   const stopInterview = useCallback(async () => {
+    console.log("stopInterview called.");
     exitFullScreen();
     if (feedbackGeneratedRef.current) {
+      console.log(
+        "Feedback generation already initiated or completed for this session. Skipping redundant call."
+      );
       return;
     }
 
     feedbackGeneratedRef.current = true;
-    setIsFeedbackGenerating(true);
 
     try {
+      console.log("Stopping interview...");
       if (recognitionRef.current) {
         recognitionRef.current.stop();
         recognitionRef.current = null;
@@ -229,7 +230,7 @@ const AgentInterview: React.FC<AgentInterviewProps> = ({
       const formattedTranscript = formatTranscript(geminiChatHistory);
 
       const feedbackPrompt = `
-        You are an AI feedback assistant on the HeloqAI platform.
+        You are an AI feedback assistant on the EloquAI platform.
         Your task is to analyze the mock interview transcript and generate constructive feedback for the user.
 
         Here is the **interview transcript**:
@@ -261,6 +262,7 @@ const AgentInterview: React.FC<AgentInterviewProps> = ({
       `;
 
       const feedbackGenerationPromise = (async () => {
+        console.log("calling api for interview...");
         const finalFeedback = await fetch("/api/interviews/generatefeedback", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -277,8 +279,11 @@ const AgentInterview: React.FC<AgentInterviewProps> = ({
           }),
         });
 
+        console.log("Final feedback : ", finalFeedback);
+
         const result = await finalFeedback.json();
         const response = result.response;
+        console.log("Feedback : ", response);
 
         const match = response.match(/\{[\s\S]*\}/);
         if (!match) {
@@ -286,6 +291,8 @@ const AgentInterview: React.FC<AgentInterviewProps> = ({
         }
 
         const parsedFeedback = JSON.parse(match[0]);
+        console.log("Parsed Feedback : ", parsedFeedback);
+
         setFeedback(parsedFeedback);
 
         await fetch("/api/feedback/create", {
@@ -315,11 +322,10 @@ const AgentInterview: React.FC<AgentInterviewProps> = ({
 
       await feedbackGenerationPromise;
 
-      if (isOrgUser) {
-        router.push(
-          `/org/${organisationId}/dashboard/interview/${companyName}/${id}/feedback`
-        );
-      } else {
+      console.log("Interview ended. Navigating to feedback.");
+      if (isOrgUser){
+        router.push(`/org/${organisationId}/dashboard/interview/${companyName}/${id}/feedback`);
+      }else{
         router.push(`/dashboard/interview/${companyName}/${id}/feedback`);
       }
     } catch (error) {
@@ -340,6 +346,54 @@ const AgentInterview: React.FC<AgentInterviewProps> = ({
     }
   }, [router, id, geminiChatHistory, user]);
 
+  // const handleAgentTurn = useCallback(async (geminiResponseText: string) => {
+  //   if (audioPlayingRef.current || isAgentSpeaking) {
+  //     console.log("Audio already playing or agent speaking, skipping new response.");
+  //     return;
+  //   }
+
+  //   setIsAgentSpeaking(true);
+  //   setIsSpeechLoading(false);
+  //   audioPlayingRef.current = true;
+
+  //   setDisplayMessages(prev => [...prev, `AI: ${geminiResponseText}`]);
+
+  //   try {
+  //     const res = await fetch("/api/elevenlabs/interviewResponse", {
+  //       method: "POST",
+  //       headers: { "Content-Type": "application/json" },
+  //       body: JSON.stringify({ text: geminiResponseText }),
+  //     });
+
+  //     if (!res.ok) {
+  //       const errorText = await res.text();
+  //       throw new Error(`ElevenLabs API failed: ${res.status} - ${errorText}`);
+  //     }
+
+  //     const audioData = await res.blob();
+  //     await playAudio(audioData);
+
+  //   } catch (error) {
+  //     console.error("Error playing agent message via ElevenLabs:", error);
+  //     setDisplayMessages(prev => [...prev, "Error: Failed to play AI response. Please check your network."]);
+  //   } finally {
+  //     setIsAgentSpeaking(false);
+  //     audioPlayingRef.current = false;
+
+  //     if (geminiResponseText.match(/goodbye|we'll reach you|thank you for your time|interview ends/i)) {
+  //       console.log("AI signaled interview end.");
+  //       setCallStatus(CallStatus.FINISHED);
+  //     } else {
+  //       console.log("AI finished speaking. Attempting to start user turn with small delay.");
+  //       setTimeout(() => {
+  //         if (handleUserTurnRef.current && callStatus === CallStatus.ACTIVE) {
+  //           handleUserTurnRef.current();
+  //         }
+  //       }, 500);
+  //     }
+  //   }
+  // }, [callStatus]);
+
   const handleAgentTurn = useCallback(
     async (geminiResponseText: string) => {
       if (callStatus === CallStatus.FINISHED || isTimeOut) {
@@ -347,6 +401,9 @@ const AgentInterview: React.FC<AgentInterviewProps> = ({
       }
 
       if (audioPlayingRef.current || isAgentSpeaking) {
+        console.log(
+          "Audio already playing or agent speaking, skipping new response."
+        );
         return;
       }
 
@@ -387,8 +444,12 @@ const AgentInterview: React.FC<AgentInterviewProps> = ({
             /goodbye|we'll reach you|thank you for your time|interview ends/i
           )
         ) {
+          console.log("AI signaled interview end.");
           setCallStatus(CallStatus.FINISHED);
         } else {
+          console.log(
+            "AI finished speaking. Attempting to start user turn with small delay."
+          );
           setTimeout(() => {
             if (handleUserTurnRef.current && callStatus === CallStatus.ACTIVE) {
               handleUserTurnRef.current();
@@ -412,6 +473,9 @@ const AgentInterview: React.FC<AgentInterviewProps> = ({
         !promptText.trim() ||
         promptText === "User said nothing, ending turn."
       ) {
+        console.log(
+          "Empty or invalid transcript received. Prompting user to speak again."
+        );
         setDisplayMessages((prev) => {
           const newMessages = [...prev];
           const lastYouMessageIndex = newMessages.findIndex((msg) =>
@@ -443,6 +507,8 @@ const AgentInterview: React.FC<AgentInterviewProps> = ({
       };
       const updatedHistory = [...geminiChatHistory, newMessage];
       setGeminiChatHistory(updatedHistory);
+
+      console.log("DEBUG: sendPromptToGemini received:", promptText);
 
       setDisplayMessages((prev) => {
         const newMessages = [...prev];
@@ -519,7 +585,7 @@ const AgentInterview: React.FC<AgentInterviewProps> = ({
     ${
       interview?.data?.prompt ??
       `
-      You are an AI interviewer for HeloqAI.
+      You are an AI interviewer for EloquAI.
       - Ask exactly one short question per turn.
       - Start with a technical question from the candidate's stack.
       - One sentence, plain text.
@@ -592,6 +658,16 @@ const AgentInterview: React.FC<AgentInterviewProps> = ({
       isProcessingInput ||
       audioPlayingRef.current
     ) {
+      console.log(
+        "Cannot start user turn. Status:",
+        CallStatus[callStatus],
+        "Agent Speaking:",
+        isAgentSpeaking,
+        "Processing:",
+        isProcessingInput,
+        "Audio Playing:",
+        audioPlayingRef.current
+      );
       return;
     }
 
@@ -642,6 +718,7 @@ const AgentInterview: React.FC<AgentInterviewProps> = ({
     let lastSpeechTime = Date.now();
 
     recognition.onstart = () => {
+      console.log("🎤 Speech recognition started.");
       setIsUserSpeaking(true);
       setIsProcessingInput(true);
     };
@@ -678,6 +755,9 @@ const AgentInterview: React.FC<AgentInterviewProps> = ({
       // Set a new timeout to stop recognition after 5 seconds of silence
       silenceTimeoutRef.current = setTimeout(() => {
         if (recognitionRef.current) {
+          console.log(
+            "5 seconds of silence detected, stopping speech recognition."
+          );
           recognitionRef.current.stop();
         }
       }, 5000);
@@ -737,6 +817,10 @@ const AgentInterview: React.FC<AgentInterviewProps> = ({
     };
 
     recognition.onend = () => {
+      console.log(
+        "🎤 Speech recognition ended. Final transcript:",
+        currentTranscriptRef.current
+      );
       setIsUserSpeaking(false);
       setIsProcessingInput(false);
       if (silenceTimeoutRef.current) {
@@ -744,8 +828,13 @@ const AgentInterview: React.FC<AgentInterviewProps> = ({
       }
 
       const finalTranscriptToSend = currentTranscriptRef.current.trim();
+      console.log(
+        "DEBUG: Sending to Gemini:",
+        finalTranscriptToSend === "" ? "(Empty string)" : finalTranscriptToSend
+      );
 
       if (finalTranscriptToSend === "") {
+        console.log("Empty transcript, prompting user to speak again.");
         setDisplayMessages((prev) => {
           const newMessages = [...prev];
           const lastYouMessageIndex = newMessages.findIndex((msg) =>
@@ -792,6 +881,9 @@ const AgentInterview: React.FC<AgentInterviewProps> = ({
   }, [handleUserTurn]);
 
   useEffect(() => {
+    console.log(
+      `Initial setup useEffect triggered. CallStatus: ${CallStatus[callStatus]}, isInitialSetupCompleteRef: ${isInitialSetupCompleteRef.current}`
+    );
     if (!interview || !userId) {
       if (!interview)
         console.warn(
@@ -807,11 +899,13 @@ const AgentInterview: React.FC<AgentInterviewProps> = ({
       !isInitialSetupCompleteRef.current
     ) {
       isInitialSetupCompleteRef.current = true;
+      console.log("CallStatus ACTIVE → initializing first AI question...");
       setIsSpeechLoading(true);
 
       const coreInterviewInstructions =
         interview.data?.prompt || (interview as any).prompt;
       systemPromptRef.current = coreInterviewInstructions; // Set the ref value
+      console.log("Core interview instructions:", coreInterviewInstructions);
       if (!coreInterviewInstructions) {
         console.error("❌ Missing interview prompt");
         setCallStatus(CallStatus.FINISHED);
@@ -831,6 +925,7 @@ const AgentInterview: React.FC<AgentInterviewProps> = ({
         });
 
         const { response: firstQuestion } = await first.json();
+        console.log("🎤 First AI Question:", firstQuestion);
 
         // Add AI's first message to chat history
         setGeminiChatHistory([
@@ -847,6 +942,7 @@ const AgentInterview: React.FC<AgentInterviewProps> = ({
     }
 
     if (callStatus === CallStatus.FINISHED) {
+      console.log("CallStatus FINISHED, running cleanup.");
       stopInterview();
     }
 
@@ -877,6 +973,7 @@ const AgentInterview: React.FC<AgentInterviewProps> = ({
       if (!subscription) return;
 
       if (subscription.remainingInterviews! < 1 && remainingFlexiCredits! < 1) {
+        console.log("No remaining interviews left.");
         return;
       }
 
@@ -889,7 +986,10 @@ const AgentInterview: React.FC<AgentInterviewProps> = ({
         updatedRemainingFlexiCredits = remainingFlexiCredits! - 1;
       }
 
+      console.log("Remaining Interviews: ", subscription.remainingInterviews);
+
       if (!user?.id) {
+        console.log("User is not available.");
         return;
       }
       const response = fetch(
@@ -919,13 +1019,16 @@ const AgentInterview: React.FC<AgentInterviewProps> = ({
     }
   };
 
-  const actualStartInterview = async () => {
+  const handleStartInterview = async () => {
+    console.log(isSubsciptionLoading, subscription?.remainingInterviews);
     if (loading) return;
     if (subscription?.remainingInterviews! < 1 && remainingFlexiCredits! < 1) {
+      console.log("Limit Over");
       exitFullScreen();
       setShowLimitNotifier(true);
       return;
     }
+    console.log("handleStartInterview clicked. Setting status to CONNECTING.");
     enterFullScreen();
     setIsSpeechLoading(true);
     setCallStatus(CallStatus.CONNECTING);
@@ -967,21 +1070,6 @@ const AgentInterview: React.FC<AgentInterviewProps> = ({
     }
   };
 
-  const handleStartInterview = () => {
-    // Show instructions modal first instead of starting directly
-    setShowInstructionsModal(true);
-  };
-
-  const handleInstructionsGotIt = useCallback(() => {
-    setShowInstructionsModal(false);
-    actualStartInterview();
-  }, []);
-
-  const handleInstructionsClose = useCallback(() => {
-    setShowInstructionsModal(false);
-    // Do not start interview when cancelled - this prevents unnecessary API calls and credit deduction
-  }, []);
-
   const handleEndCallClick = useCallback(() => {
     exitFullScreen();
     setShowEndCallConfirm(true);
@@ -998,6 +1086,7 @@ const AgentInterview: React.FC<AgentInterviewProps> = ({
   };
 
   const handleEndInterview = () => {
+    console.log("handleEndInterview clicked. Setting status to FINISHED.");
     exitFullScreen();
     stopAllAudio();
     setCallStatus(CallStatus.FINISHED);
@@ -1091,7 +1180,7 @@ const AgentInterview: React.FC<AgentInterviewProps> = ({
             {showCaptions && callStatus !== CallStatus.FINISHED && (
               <div
                 className={cn(
-                  "text-lg sm:text-xl font-medium text-gray-900 dark:text-gray-100 animate-fadeIn text-center",
+                  "text-lg sm:text-xl font-medium text-gray-100 animate-fadeIn text-center",
                   "w-full md:w-4/5 bg-gray-800 bg-opacity-60 rounded-xl p-4 sm:p-6 shadow-inner-lg min-h-[80px] flex items-center justify-center border border-gray-700/40",
                   "max-h-40 sm:max-h-56 overflow-y-auto break-words"
                 )}
@@ -1337,11 +1426,7 @@ const AgentInterview: React.FC<AgentInterviewProps> = ({
             callStatus === CallStatus.FINISHED ? (
               <motion.button
                 onClick={handleStartInterview}
-                disabled={isFeedbackGenerating}
-                className={cn(
-                  "px-6 py-3 bg-gradient-to-r from-blue-500 to-blue-700 hover:from-blue-600 hover:to-blue-800 text-white font-bold text-md rounded-full shadow-lg transition-all duration-300 ease-in-out transform hover:scale-105 focus:outline-none focus:ring-4 focus:ring-blue-500 focus:ring-opacity-70",
-                  isFeedbackGenerating && "opacity-60 cursor-not-allowed"
-                )}
+                className="px-6 py-3 bg-gradient-to-r from-blue-500 to-blue-700 hover:from-blue-600 hover:to-blue-800 text-white font-bold text-md rounded-full shadow-lg transition-all duration-300 ease-in-out transform hover:scale-105 focus:outline-none focus:ring-4 focus:ring-blue-500 focus:ring-opacity-70"
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: 20 }}
@@ -1460,13 +1545,6 @@ const AgentInterview: React.FC<AgentInterviewProps> = ({
           </Modal>
         </>
       )}
-
-      {/* Voice Assistant Instructions Modal */}
-      <VoiceAssistantInstructionsModal
-        isOpen={showInstructionsModal}
-        onClose={handleInstructionsClose}
-        onGotIt={handleInstructionsGotIt}
-      />
     </div>
   );
 };
