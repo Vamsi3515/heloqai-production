@@ -22,7 +22,7 @@ export async function POST(req: NextRequest) {
       input: { text },
       voice: {
         languageCode: 'en-AU',
-        name: 'en-AU-Chirp3-HD-Algenib',
+        name: 'en-IN-Standard-B',
         ssmlGender: 'MALE',
       },
       audioConfig: {
