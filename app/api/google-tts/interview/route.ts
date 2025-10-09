@@ -18,11 +18,28 @@ export async function POST(req: NextRequest) {
       return new Response(JSON.stringify({ error: 'Text is required' }), { status: 400 });
     }
 
+    // Available male voices for random selection
+    const maleVoices = [
+      { languageCode: 'en-AU', name: 'en-AU-Standard-B' },
+      { languageCode: 'en-IN', name: 'en-IN-Standard-B' },
+      { languageCode: 'en-GB', name: 'en-GB-Standard-B' },
+      { languageCode: 'en-GB', name: 'en-GB-Standard-D' },
+      { languageCode: 'en-GB', name: 'en-GB-Studio-B' },
+      { languageCode: 'en-US', name: 'en-US-Standard-A' },
+      { languageCode: 'en-US', name: 'en-US-Standard-B' },
+      { languageCode: 'en-US', name: 'en-US-Standard-D' },
+    ];
+
+    // Randomly select a voice
+    const randomVoice = maleVoices[Math.floor(Math.random() * maleVoices.length)];
+
+        //High Quality Voice = en-AU-Chirp3-HD-Algenib
+
     const [response] = await client.synthesizeSpeech({
       input: { text },
       voice: {
-        languageCode: 'en-AU',
-        name: 'en-IN-Standard-F',
+        languageCode: randomVoice.languageCode,
+        name: randomVoice.name,
         ssmlGender: 'MALE',
       },
       audioConfig: {
