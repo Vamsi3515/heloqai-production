@@ -18,11 +18,13 @@ export async function POST(req: NextRequest) {
       return new Response(JSON.stringify({ error: 'Text is required' }), { status: 400 });
     }
 
+    //High Quality Voice = en-AU-Chirp3-HD-Gacrux
+
     const [response] = await client.synthesizeSpeech({
       input: { text },
       voice: {
         languageCode: 'en-AU',
-        name: 'en-AU-Chirp3-HD-Gacrux',
+        name: 'en-AU-Standard-A',
         ssmlGender: 'FEMALE',
       },
       audioConfig: {
