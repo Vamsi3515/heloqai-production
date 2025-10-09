@@ -22,7 +22,7 @@ export async function POST(req: NextRequest) {
       input: { text },
       voice: {
         languageCode: 'en-AU',
-        name: 'en-IN-Standard-B',
+        name: 'en-IN-Standard-F',
         ssmlGender: 'MALE',
       },
       audioConfig: {
