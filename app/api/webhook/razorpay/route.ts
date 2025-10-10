@@ -7,7 +7,7 @@ import { FieldValue } from "firebase-admin/firestore";
 const INDIVIDUAL_PLANS: Record<string, any> = {
   Flexi: { planName: "Flexi", type: "individual", interviews: 1, duration: 10, maxPersonalisedInterviews: 1, feedback: "full" },
   Learner: { planName: "Learner", type: "individual", interviews: 10, duration: 20, maxPersonalisedInterviews: 15, feedback: "detailed" },
-  Pro: { planName: "Pro", type: "individual", interviews: 30, duration: 45, maxPersonalisedInterviews: 40, feedback: "complete", includeResumeScorer: true },
+  Pro: { planName: "Pro", type: "individual", interviews: 30, duration: 45, maxPersonalisedInterviews: 40, feedback: "complete", includeResumeScorer: true, includeHDVoice: true },
 };
 
 // --- Business Plans (for org-admin and subscription) ---
@@ -110,6 +110,7 @@ export async function POST(req: Request) {
             maxPersonalisedInterviews: planInfo.maxPersonalisedInterviews,
             feedbackType: planInfo.feedback,
             includeResumeScorer: planInfo.includeResumeScorer || false,
+            includeHDVoice: planInfo.includeHDVoice || false,
           },
           remainingInterviews: planInfo.interviews,
           remainingPersonalisedInterviews: planInfo.maxPersonalisedInterviews,

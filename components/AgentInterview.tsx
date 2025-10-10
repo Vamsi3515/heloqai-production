@@ -1410,14 +1410,14 @@ const AgentInterview: React.FC<AgentInterviewProps> = ({ orgId, mode, isOrgUser,
           {(displayMessages.length > 0 ||
             (isUserSpeaking && currentTranscriptRef.current)) &&
             callStatus !== CallStatus.FINISHED && (
-              <div className="w-full md:w-4/5 bg-gray-800 bg-opacity-60 rounded-xl p-4 sm:p-6 shadow-inner-lg min-h-[80px] flex items-center justify-center border border-gray-700/40">
-                <p
-                  className={cn(
-                    "text-lg sm:text-xl font-medium text-gray-900 dark:text-gray-100 animate-fadeIn text-center"
-                  )}
-                >
-                  {displayedMessage}
-                </p>
+              <div
+                className={cn(
+                  "text-lg sm:text-xl font-medium text-gray-900 dark:text-gray-100 animate-fadeIn text-center",
+                  "w-full md:w-4/5 bg-gray-800 bg-opacity-60 rounded-xl p-4 sm:p-6 shadow-inner-lg min-h-[80px] flex items-center justify-center border border-gray-700/40",
+                  "max-h-40 sm:max-h-56 overflow-y-auto break-words"
+                )}
+              >
+                {displayedMessage}
               </div>
             )}
 
