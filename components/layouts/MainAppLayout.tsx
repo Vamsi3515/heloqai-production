@@ -12,6 +12,7 @@ import { AlertTriangle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useUserType } from "../providers/UserTypeContext";
 import "../../app/globals.css";
+import WeakNetworkAlert from "@/components/WeakNetworkAlert";
 
 const MainAppLayout = ({ children }: { children: ReactNode }) => {
   const { theme, setTheme } = useTheme();
@@ -75,6 +76,9 @@ const MainAppLayout = ({ children }: { children: ReactNode }) => {
           <UserButton afterSignOutUrl="/" />
         </div>
       </nav>
+
+      {/* Network signal popup */}
+      <WeakNetworkAlert />
 
       <main className="z-10 w-full bg-themebackground">
         <ToastProvider placement="top-center" />
