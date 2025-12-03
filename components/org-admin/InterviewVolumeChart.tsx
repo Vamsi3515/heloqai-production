@@ -1,6 +1,7 @@
 "use client";
 
 import React from 'react';
+import { useTheme } from 'next-themes';
 import useSWR from 'swr';
 import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts';
 import { Loader2 } from 'lucide-react';
@@ -9,6 +10,11 @@ const fetcher = (url: string) => fetch(url).then(res => res.json());
 
 export const InterviewVolumeChart = () => {
   const { data, isLoading, error } = useSWR('/api/org-admin/charts/interview-volume', fetcher);
+  const { theme, resolvedTheme } = useTheme();
+  const activeTheme = resolvedTheme ?? theme;
+
+  // Choose bar fill depending on active theme. Use white in dark mode for contrast.
+  const barFill = activeTheme === 'dark' ? '#ffffff' : 'hsl(var(--primary))';
 
   if (isLoading) return <div className="flex h-full w-full items-center justify-center"><Loader2 className="h-6 w-6 animate-spin" /></div>;
   if (error) return <div className="text-red-500 text-sm">Failed to load chart data.</div>;
@@ -40,7 +46,13 @@ export const InterviewVolumeChart = () => {
             labelStyle={{ color: 'hsl(var(--foreground))' }}
             formatter={(value: number) => [value, 'Interviews']}
           />
-          <Bar dataKey="interviews" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
+          <Bar
+            dataKey="interviews"
+            fill={barFill}
+            stroke={barFill}
+            strokeWidth={0}
+            radius={[4, 4, 0, 0]}
+          />
         </BarChart>
       </ResponsiveContainer>
     ) : (

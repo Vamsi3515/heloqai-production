@@ -45,10 +45,10 @@ export default function CompleteJoinPage({ params }: { params: { orgId: string }
   }, [orgId, router]);
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen text-center bg-[#111827]">
+    <div className="flex flex-col items-center justify-center min-h-screen text-center dark:bg-[#111827]">
       <div className="flex items-center gap-4 text-2xl font-semibold">
         {!error && <Loader2 className="h-8 w-8 animate-spin" />}
-        <h1>{status}</h1>
+        <h5 className="text-green-600 dark:text-white">{status}</h5>
       </div>
       {error && (
         <p className="mt-4 text-red-600 max-w-sm">{error}</p>

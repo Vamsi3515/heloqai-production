@@ -1,0 +1,71 @@
+/* Minimal, non-invasive, theme-aware scoping for org-admin.
+   Avoid forcing a dark or light theme here. Instead we expose
+   small CSS variables the layout can toggle via the theme class.
+*/
+
+.root {
+  /* Do not force colors by default. Components will inherit app-wide styles
+     unless a theme variant explicitly sets variables below. */
+  --org-bg: unset;
+  --org-surface: unset;
+  --org-text: unset;
+}
+
+/* Light variant: mostly transparent so global app styles show through */
+.light {
+  /* Use the app's global variables for a consistent light look */
+  --org-bg: var(--color-background);
+  --org-surface: var(--color-surface);
+  --org-text: var(--color-text-primary);
+  --org-border: var(--color-border);
+  --org-cardbtn: var(--color-cardbtn);
+}
+
+/* Dark variant: provide darker surfaces only when dark theme is active */
+.dark {
+  --org-bg: #0d1117;
+  --org-surface: #0f1724;
+  --org-text: #e6eef8;
+}
+
+/* Map a couple of commonly conflicting utility classes to the scoped vars.
+   These use the vars only when set, otherwise they fall back to the original
+   values so we don't unexpectedly change the light theme.
+*/
+.root {
+  color: var(--org-text, inherit);
+}
+
+.root .bg-themebackground {
+  background-color: var(--org-bg, var(--color-background)) !important;
+}
+
+.root .theme-text {
+  color: var(--org-text, inherit) !important;
+}
+
+/* Target commonly used UI building blocks and map them to the
+   lightweight org-admin variables. These are conservative overrides
+   so light theme remains visually consistent while fixing the
+   components that were previously getting dark backgrounds/text.
+*/
+.root :where(.card, .card-border, .card-head, .card-content) {
+  background-color: var(--org-surface, transparent) !important;
+  color: var(--org-text, inherit) !important;
+  border-color: var(--org-border, rgba(0,0,0,0.06)) !important;
+}
+
+.root :where(.button-primary, .btn-call, .btn-disconnect, .btn-upload, .card-btn) {
+  background-color: var(--org-cardbtn, var(--color-cardbtn)) !important;
+  color: var(--org-text, inherit) !important;
+}
+
+/* Ensure headings and text elements inside org-admin respect the scoped text color */
+.root h1, .root h2, .root h3, .root h4, .root p, .root span {
+  color: var(--org-text, inherit) !important;
+}
+
+/* Small safety: ensure background containers use org-bg when defined */
+.root .bg-themebackground {
+  background-color: var(--org-bg, var(--color-background)) !important;
+}

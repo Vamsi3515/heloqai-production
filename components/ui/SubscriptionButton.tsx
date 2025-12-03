@@ -18,12 +18,35 @@ const SubscriptionButton = ({
   organisationId,
   isUserLoading,
 }: SubscriptionButtonProps) => {
-  const isProPath =
-    subscription?.planId === "kickstarter" && flexiCredits?.length === 0
-      ? "/dashboard/subscription"
-      : isOrgUser && organisationId
-      ? `/org/${organisationId}/dashboard/subscription/manage`
-      : "/dashboard/subscription/manage";
+  // Compute target path explicitly and log values for debugging
+  let isProPath = "/dashboard/subscription/manage";
+  try {
+    const isKickstarter = subscription?.planId === "kickstarter";
+    const noFlexiCredits = (flexiCredits || []).length === 0;
+
+    if (isKickstarter && noFlexiCredits) {
+      isProPath = "/dashboard/subscription";
+    } else if (isOrgUser && organisationId) {
+      isProPath = `/org/${organisationId}/dashboard/subscription/manage`;
+    } else {
+      isProPath = "/dashboard/subscription/manage";
+    }
+  } catch (err) {
+    console.error("[SubscriptionButton] error computing isProPath:", err);
+  }
+
+  console.log(
+    "[SubscriptionButton] isProPath:",
+    isProPath,
+    "isOrgUser:",
+    isOrgUser,
+    "organisationId:",
+    organisationId,
+    "subscription.planId:",
+    subscription?.planId,
+    "flexiCredits.len:",
+    (flexiCredits || []).length
+  );
   
   const showGoPro =
     subscription?.planId === "kickstarter" &&

@@ -24,7 +24,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body
-        className={`${monaSans.variable} antialiased`}
+        className={`${monaSans.variable} antialiased main-app`}
       >
           <Providers>
             {children}
