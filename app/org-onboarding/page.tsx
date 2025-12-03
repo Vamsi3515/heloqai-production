@@ -40,9 +40,10 @@ function OrgOnboardingInner() {
             // Force a refresh to get the new token with the org_admin role
             await session.reload(); 
           }
-          
-          // Now it's safe to redirect
-          router.replace("/org-admin/dashboard");
+
+          // Now it's safe to redirect. Use a full navigation to ensure
+          // server-rendered data and Firebase permissions are refreshed.
+          window.location.href = "/org-admin/dashboard";
         } else {
           const data = await res.json();
           throw new Error(data.error || "Onboarding failed.");

@@ -55,7 +55,7 @@ export const UserTypeProvider = ({ children }: { children: ReactNode }) => {
 
         const publicMetadata = await publicMetadataResponse.json();
 
-        console.log("UserTypeContext - fetched publicMetadata:", publicMetadata);
+        console.log("UserTypeContext - publicMetadata:", publicMetadata);
         
         if (!publicMetadata) {
           setContextState({

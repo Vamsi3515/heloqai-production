@@ -64,7 +64,7 @@ const SuperAdminLayout = ({ children, activeSection, setActiveSection }: { child
         </header>
 
         {/* Page Content */}
-        <main className="flex-1 p-6 lg:p-10 overflow-y-auto">
+        <main className="admin-theme flex-1 p-6 lg:p-10 overflow-y-auto">
           <motion.div
             key={activeSection}
             initial={{ opacity: 0, y: 20 }}

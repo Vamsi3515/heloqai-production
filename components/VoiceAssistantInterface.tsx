@@ -657,21 +657,26 @@ const VoiceAssistantInterface: React.FC<{
   }, [assistantState, startAudioAnalysis, stopAudioAnalysis]);
 
   const onListenStart = useCallback(async () => {
-    await requestMicPermission();
-    isStoppedRef.current = false;
-    setAssistantState("GREETING");
-    handleUpdateRemainingPersonalisedInterviews();
-    setIsGreetingLoading(true);
-    messageHistoryRef.current = [];
-    await playTextToSpeech(
-      `Hello ${
-        user?.firstName || "there"
-      }.I am HeloqAI assistant. Let's set up your mock interview. Are you ready?`
-    );
-    setIsGreetingLoading(false);
-    setTimeout(() => {
-      setAssistantState("LISTENING");
-    }, 300);
+    try {
+      console.log("[VoiceAssistant] onListenStart triggered");
+      await requestMicPermission();
+      isStoppedRef.current = false;
+      setAssistantState("GREETING");
+      handleUpdateRemainingPersonalisedInterviews();
+      setIsGreetingLoading(true);
+      messageHistoryRef.current = [];
+      await playTextToSpeech(
+        `Hello ${user?.firstName || "there"}.I am HeloqAI assistant. Let's set up your mock interview. Are you ready?`
+      );
+      setIsGreetingLoading(false);
+      setTimeout(() => {
+        setAssistantState("LISTENING");
+      }, 300);
+    } catch (err: any) {
+      console.error("[VoiceAssistant] onListenStart error:", err);
+      setAssistantResponse("Could not start the assistant. Check microphone permissions and console for details.");
+      setAssistantState("ERROR");
+    }
   }, [playTextToSpeech, user]);
 
   useEffect(() => {
@@ -780,7 +785,16 @@ const VoiceAssistantInterface: React.FC<{
 
         {assistantState === "IDLE" || assistantState === "ERROR" ? (
           <button
-            onClick={onListenStart}
+            onClick={() => {
+              try {
+                console.log("[VoiceAssistant] Call button clicked");
+                onListenStart();
+              } catch (err) {
+                console.error("[VoiceAssistant] Call click error:", err);
+                setAssistantResponse("Failed to start assistant. See console for details.");
+                setAssistantState("ERROR");
+              }
+            }}
             className="px-8 py-3 bg-green-600 hover:bg-green-700 text-white font-semibold rounded-full shadow-lg transition-all"
           >
             Call

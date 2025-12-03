@@ -5,7 +5,7 @@ import { UserButton, useUser } from "@clerk/nextjs";
 import { ToastProvider } from "@heroui/react";
 import { useTheme } from "next-themes";
 import Link from "next/link";
-import React, { ReactNode } from "react";
+import React, { ReactNode, useEffect } from "react";
 import SubscriptionButton from "@/components/ui/SubscriptionButton";
 import { useSubscription } from "@/hooks/useSubscription";
 import { AlertTriangle } from "lucide-react";
@@ -32,6 +32,10 @@ const MainAppLayout = ({ children }: { children: ReactNode }) => {
     if (typeof navigator === "undefined") return false;
     return /iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent);
   }
+
+  useEffect(() => {
+    console.log("Is Org User:", isOrgUser, "Organisation ID:", organisationId);
+  });
 
   React.useEffect(() => {
     if (isAppleDevice()) {

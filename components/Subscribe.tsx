@@ -382,14 +382,14 @@ const Subscribe = ({
       type: "subscription",
       name: "StartUp Edge",
       target: "For colleges & small teams",
-      pricing: "₹4,999",
+      pricing: `₹${process.env.NEXT_PUBLIC_STARTUP_EDGE_MONTHLY_PRICE_INR}`,
       valueProp: "Start small, scale fast.",
-      users: "200",
+      users: "100",
       interviews: "1,000",
       duration: "20 minutes",
       features: [
         "Create Upto 1500 Personalised Interviews",
-        "Role-based feedback",
+        "Full feedback + scores",
       ],
       ctaText: "Contact Sales",
       ctaLink: "mailto:heloqai.app@gmail.com",
@@ -399,13 +399,13 @@ const Subscribe = ({
       type: "subscription",
       name: "Growth Team",
       target: "For growing placement cells",
-      pricing: "₹9,999",
+      pricing: `₹${process.env.NEXT_PUBLIC_GROWTH_TEAM_MONTHLY_PRICE_INR}`,
       valueProp: "Power your hiring growth.",
-      users: "300",
-      interviews: "1,500",
-      duration: "30 minutes",
+      users: "200",
+      interviews: "2,000",
+      duration: "20 minutes",
       features: [
-        "Create Upto 2000 Personalised Interviews",
+        "Create Upto 2500 Personalised Interviews",
         "Full feedback + scores",
         "Admin dashboard access",
       ],
@@ -417,13 +417,13 @@ const Subscribe = ({
       type: "subscription",
       name: "Elite Hiring Suite",
       target: "For established HR & tech colleges",
-      pricing: "₹19,999",
+      pricing: `₹${process.env.NEXT_PUBLIC_ELITE_HIRING_SUITE_MONTHLY_PRICE_INR}`,
       valueProp: "Upgrade to elite hiring.",
       users: "500",
-      interviews: "2,500",
-      duration: "30 minutes",
+      interviews: "5000",
+      duration: "20 minutes",
       features: [
-        "Create Upto 3000 Personalised Interviews",
+        "Create Upto 6000 Personalised Interviews",
         "Full feedback + scores",
         "Admin dashboard access",
       ],
@@ -443,7 +443,7 @@ const Subscribe = ({
       duration: "Flexible",
       features: [
         "Unlimited personalised interviews",
-        "API access & branding",
+        "Admin dashboard access",
         "Dedicated onboarding",
         "Priority support & SLA",
       ],
@@ -451,6 +451,8 @@ const Subscribe = ({
       ctaLink: "mailto:heloqai.app@gmail.com",
     },
   ];
+
+
 
   const proceedWithPayment = async (plan: any) => {
     setIsPaymentLoading(true);

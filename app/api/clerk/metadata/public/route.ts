@@ -4,7 +4,6 @@ import { NextRequest } from "next/server";
 export async function POST(req: NextRequest) {
   try {
     const body = await req.text();
-    console.log("Raw request body:", body);
     
     if (!body) {
       return Response.json({ error: "Request body is empty" }, { status: 400 });
