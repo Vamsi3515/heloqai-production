@@ -17,6 +17,7 @@ import { Commet } from "react-loading-indicators";
 import InterviewCreateLimitReachedNotifier from "@/components/InterviewCreateLimitReachedNotifier";
 import { useUserType } from "@/components/providers/UserTypeContext";
 import VoiceAssistantInstructionsModal from "@/components/VoiceAssistantInstructionsModal";
+import ResumeInterviewSection from "@/components/ResumeInterviewSection";
 
 interface DashboardProps {
   orgId?: string;
@@ -85,7 +86,7 @@ const Dashboard: React.FC<DashboardProps> = ({ orgId, mode }) => {
 
   //subscription expiry validation
   useEffect(() => {
-    fetch("/api/subscription/validation/", {
+    fetch("/api/subscription/validation", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ userId: user?.id }),
@@ -308,10 +309,16 @@ const Dashboard: React.FC<DashboardProps> = ({ orgId, mode }) => {
 
   return (
     <div className="p-4 m-5 mx-0 mt-2 md:p-10">
+
+      <div className="w-full mt-2 mb-8">
+        <ResumeInterviewSection />
+      </div>
+
       <Banner
         onCreateInterviewClick={handleOpenVoiceAssistant}
         loading={loading}
       />
+
 
       <div className="w-full mt-8">
         {!hasAnimated && !isLoading ? (
