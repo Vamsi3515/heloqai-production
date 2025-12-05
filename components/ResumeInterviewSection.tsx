@@ -92,13 +92,40 @@ export default function ResumeInterviewSection() {
       const final = await combinedPromise;
       if (!final.ok) throw new Error('Interview creation failed');
 
-      addToast({ title: 'Success', description: 'Interviews created successfully. Refreshing list...', variant: 'bordered', color: 'success' });
+      // parse response to get the persisted conversationId so we can optimistically update UI
+      let finalJson: any = {};
+      try {
+        finalJson = await final.json();
+      } catch (e) {
+        console.warn('Failed to parse jsonresponse response', e);
+      }
+
+      const conversationId = finalJson?.conversationId || finalJson?.conversationID || finalJson?.id || null;
+
+      // build a lightweight optimistic interview object matching /api/interviews/create shape
+      const optimisticInterview = {
+        interviewId: conversationId || `local-${Date.now()}`,
+        ...preferences,
+        createdAt: new Date().toISOString(),
+      } as any;
+
+      addToast({ title: 'Success', description: 'Interviews created successfully.', variant: 'bordered', color: 'success' });
       setUploadSuccess(true);
       setTimeout(() => setUploadSuccess(false), 3000);
       setShowOptionsModal(false);
       setExtractedText(null);
       setCompaniesInput('');
       setCustomDuration('');
+
+      // Notify other parts of the app that interviews have been created so they can refresh.
+      // Include the newly-created interview object so listeners can optimistically append it.
+      try {
+        if (typeof window !== 'undefined' && typeof CustomEvent === 'function') {
+          window.dispatchEvent(new CustomEvent('interviewsUpdated', { detail: { newInterviews: [optimisticInterview] } }));
+        }
+      } catch (e) {
+        console.warn('Could not dispatch interviewsUpdated event', e);
+      }
     } catch (err: any) {
       console.error(err);
       addToast({ title: 'Error', description: err?.message || 'Could not create interviews', variant: 'bordered', color: 'danger' });
