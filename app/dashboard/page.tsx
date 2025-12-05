@@ -8,6 +8,7 @@ import { firebaseLogin } from "@/lib/utils";
 import { useUser } from "@clerk/nextjs";
 import { addToast, CircularProgress } from "@heroui/react";
 import React, { useState, useCallback, useEffect, useMemo } from "react";
+import { getCache, setCache } from "@/lib/cache";
 import SplitText from "@/components/animations/reactbits/SplitText";
 import { useSubscription } from "@/hooks/useSubscription";
 import { useRouter } from "next/navigation";
@@ -17,6 +18,7 @@ import { Commet } from "react-loading-indicators";
 import InterviewCreateLimitReachedNotifier from "@/components/InterviewCreateLimitReachedNotifier";
 import { useUserType } from "@/components/providers/UserTypeContext";
 import VoiceAssistantInstructionsModal from "@/components/VoiceAssistantInstructionsModal";
+import ResumeInterviewSection from "@/components/ResumeInterviewSection";
 
 interface DashboardProps {
   orgId?: string;
@@ -68,6 +70,14 @@ const Dashboard: React.FC<DashboardProps> = ({ orgId, mode }) => {
   const fetchInterviews = async () => {
     if (!user?.id) return;
 
+    const cacheKey = `interviews_${user.id}`;
+    const cached = getCache<any[]>(cacheKey);
+    if (cached) {
+      setInterviews(cached);
+      setIsLoading(false);
+      return;
+    }
+
     const res = await fetch("/api/interviews/create", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -75,17 +85,93 @@ const Dashboard: React.FC<DashboardProps> = ({ orgId, mode }) => {
     });
 
     const data = await res.json();
-    setInterviews(data.interviews || []);
+    const interviewsData = data.interviews || [];
+    setInterviews(interviewsData);
     setIsLoading(false);
+    // cache interviews for 5 minutes to reduce repeated DB reads
+    try {
+      setCache(cacheKey, interviewsData, 60 * 5);
+    } catch (e) {
+      console.warn('Failed to set interviews cache', e);
+    }
   };
 
   useEffect(() => {
     fetchInterviews();
   }, [user]);
 
+  // Listen for external updates (e.g., resume uploads creating interviews)
+  useEffect(() => {
+    const handler = (ev: Event) => {
+      try {
+        const custom = ev as CustomEvent;
+        const newInterviews: any[] | undefined = custom?.detail?.newInterviews;
+        const attemptedUpdate: { interviewId: string; companyName: string } | undefined = custom?.detail?.attempted;
+
+        if (attemptedUpdate && attemptedUpdate.interviewId) {
+          const { interviewId, companyName } = attemptedUpdate;
+          setInterviews((prev: any[]) => {
+            const copy = prev.map((it) => ({ ...it }));
+            const idx = copy.findIndex((i: any) => i.interviewId === interviewId || i.interviewId === String(interviewId));
+            if (idx !== -1) {
+              try {
+                const decoded = decodeURIComponent(String(companyName));
+                if (!copy[idx].companies) copy[idx].companies = {};
+                if (!copy[idx].companies[decoded]) copy[idx].companies[decoded] = { attempted: true };
+                else copy[idx].companies[decoded].attempted = true;
+              } catch (e) {
+                copy[idx].companies = copy[idx].companies || {};
+                copy[idx].companies[companyName] = copy[idx].companies[companyName] || {};
+                copy[idx].companies[companyName].attempted = true;
+              }
+
+              try {
+                if (user?.id) setCache(`interviews_${user.id}`, copy, 60 * 5);
+              } catch (e) {
+                console.warn('Failed to update interviews cache', e);
+              }
+            }
+            return copy;
+          });
+          return;
+        }
+
+        if (newInterviews && Array.isArray(newInterviews) && newInterviews.length > 0) {
+          // Append new interviews optimistically, avoiding duplicates by interviewId
+          setInterviews((prev: any[]) => {
+            const existingIds = new Set(prev.map((i: any) => i.interviewId));
+            const toAdd = newInterviews.filter((ni: any) => !existingIds.has(ni.interviewId));
+            const merged = [...toAdd, ...prev];
+            try {
+              if (user?.id) {
+                setCache(`interviews_${user.id}`, merged, 60 * 5);
+              }
+            } catch (e) {
+              console.warn('Failed to update interviews cache', e);
+            }
+            return merged;
+          });
+          return;
+        }
+      } catch (e) {
+        console.warn('interviewsUpdated handler error', e);
+      }
+      // fallback: full refetch
+      fetchInterviews();
+    };
+    if (typeof window !== 'undefined') {
+      window.addEventListener('interviewsUpdated', handler as EventListener);
+    }
+    return () => {
+      if (typeof window !== 'undefined') {
+        window.removeEventListener('interviewsUpdated', handler as EventListener);
+      }
+    };
+  }, [user?.id]);
+
   //subscription expiry validation
   useEffect(() => {
-    fetch("/api/subscription/validation/", {
+    fetch("/api/subscription/validation", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ userId: user?.id }),
@@ -116,35 +202,40 @@ const Dashboard: React.FC<DashboardProps> = ({ orgId, mode }) => {
       });
 
       if (pastInterviewsRaw.length > 0) {
-        const interviewsWithFeedback: any = await Promise.all(
-          pastInterviewsRaw.map(async (interview) => {
-            try {
-              const res = await fetch(
-                `/api/feedback/fetchFeedback/${interview.company}/${interview.interviewId}`,
-                {
-                  headers: {
-                    "Content-Type": "application/json",
-                    "x-user-id": user.id,
-                  },
+          const interviewsWithFeedback: any = await Promise.all(
+            pastInterviewsRaw.map(async (interview) => {
+              try {
+                // Try using a cache key per interview+company to avoid repeated fetches
+                const companyKey = interview.company;
+                const cacheKey = `feedback_${interview.interviewId}_${companyKey}`;
+                const cachedFeedback = getCache<any>(cacheKey);
+                if (cachedFeedback) {
+                  return { ...interview, feedback: cachedFeedback };
                 }
-              );
 
-              if (res.ok) {
-                const feedbackData = await res.json();
-                return {
-                  ...interview,
-                  feedback: feedbackData.feedback.feedback,
-                };
+                const res = await fetch(
+                  `/api/feedback/fetchFeedback/${encodeURIComponent(companyKey)}/${interview.interviewId}`,
+                  {
+                    headers: {
+                      "Content-Type": "application/json",
+                      "x-user-id": user.id,
+                    },
+                  }
+                );
+
+                if (res.ok) {
+                  const feedbackData = await res.json();
+                  const fb = feedbackData.feedback.feedback;
+                  // Cache for 1 hour
+                  try { setCache(cacheKey, fb, 60 * 60); } catch (e) { console.warn('Failed to cache feedback', e); }
+                  return { ...interview, feedback: fb };
+                }
+              } catch (error) {
+                console.error(`Failed to fetch feedback for interview ${interview.interviewId}`, error);
               }
-            } catch (error) {
-              console.error(
-                `Failed to fetch feedback for interview ${interview.interviewId}`,
-                error
-              );
-            }
-            return interview;
-          })
-        );
+              return interview;
+            })
+          );
 
         setPastInterviews(interviewsWithFeedback);
       } else {
@@ -308,10 +399,16 @@ const Dashboard: React.FC<DashboardProps> = ({ orgId, mode }) => {
 
   return (
     <div className="p-4 m-5 mx-0 mt-2 md:p-10">
+
+      <div className="w-full mt-2 mb-8">
+        <ResumeInterviewSection />
+      </div>
+
       <Banner
         onCreateInterviewClick={handleOpenVoiceAssistant}
         loading={loading}
       />
+
 
       <div className="w-full mt-8">
         {!hasAnimated && !isLoading ? (
