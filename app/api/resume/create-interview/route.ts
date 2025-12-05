@@ -71,7 +71,17 @@ JSON Schema (RETURN exactly this structure):
       console.warn('Could not log prompt preview', e);
     }
 
-    const assistantRes = await fetch(new URL('/api/gemini/assistant', process.env.NEXT_PUBLIC_APP_URL_PROD || 'http://heloqai.app').toString(), {
+    // Build assistant URL using the incoming request origin when possible.
+    // Using NEXT_PUBLIC_BASE_URL (a client-side var) can be undefined on server,
+    // causing a fallback to localhost:3000 which triggers ECONNREFUSED on Vercel.
+    const base = (typeof process !== 'undefined' && process.env.NEXT_PUBLIC_APP_URL_PROD)
+      ? process.env.NEXT_PUBLIC_APP_URL_PROD
+      : (req && typeof (req as any).url === 'string' ? new URL((req as any).url).origin : undefined);
+
+    const assistantUrl = base ? new URL('/api/gemini/assistant', String(base)).toString() : '/api/gemini/assistant';
+    console.log('[resume/create-interview] calling assistant at:', assistantUrl);
+
+    const assistantRes = await fetch(assistantUrl, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ history: [{ role: 'user', parts: [{ text: prompt }] }] }),

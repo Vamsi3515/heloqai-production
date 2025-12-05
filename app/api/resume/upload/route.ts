@@ -72,10 +72,6 @@ export async function POST(req: Request) {
     debugMeta.extractedLength = String(text || '').length;
     debugMeta.preview = String(text || '').slice(0, 1000);
 
-    // Server-side debug log for quick inspection in dev logs
-    console.log('[resume/upload] debug:', JSON.stringify(debugMeta));
-    console.log('[resume/upload] preview:', debugMeta.preview.replace(/\n/g, ' '));
-
     return NextResponse.json({ text, debug: debugMeta });
   } catch (err: any) {
     console.error('Resume upload error', err);
