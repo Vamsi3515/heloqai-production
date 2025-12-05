@@ -297,7 +297,7 @@ const AIFeedbackPage: React.FC<AIFeedbackPageProps> = ({ orgId, mode }) => {
                   <p className="mt-1 text-base text-slate-500 dark:text-gray-400">
                     Target company:{" "}
                     <span className="font-medium text-purple-600 dark:text-purple-400">
-                      {companyName}
+                      {decodeURIComponent(companyName || "")}
                     </span>
                   </p>
                 </div>
