@@ -71,7 +71,7 @@ JSON Schema (RETURN exactly this structure):
       console.warn('Could not log prompt preview', e);
     }
 
-    const assistantRes = await fetch(new URL('/api/gemini/assistant', process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000').toString(), {
+    const assistantRes = await fetch(new URL('/api/gemini/assistant', process.env.NEXT_PUBLIC_APP_URL_PROD || 'http://heloqai.app').toString(), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ history: [{ role: 'user', parts: [{ text: prompt }] }] }),
