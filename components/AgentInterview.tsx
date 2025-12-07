@@ -96,6 +96,7 @@ const AgentInterview: React.FC<AgentInterviewProps> = ({ orgId, mode, isOrgUser,
   const feedbackGeneratedRef = useRef(false);
   const [isTimeOut, setIsTimeOut] = useState(false);
   const [isFullScreen, setIsFullScreen] = useState(false);
+  const [isFeedbackGenerating, setIsFeedbackGenerating] = useState(false);
   const interviewContainerRef = useRef<HTMLDivElement>(null);
   const [showCaptions, setShowCaptions] = useState(true);
   const systemPromptRef = useRef<string | null>(null);
@@ -261,6 +262,7 @@ const AgentInterview: React.FC<AgentInterviewProps> = ({ orgId, mode, isOrgUser,
         }
       `;
 
+      setIsFeedbackGenerating(true);
       const feedbackGenerationPromise = (async () => {
         console.log("calling api for interview...");
         const finalFeedback = await fetch("/api/interviews/generatefeedback", {
@@ -295,7 +297,7 @@ const AgentInterview: React.FC<AgentInterviewProps> = ({ orgId, mode, isOrgUser,
 
         setFeedback(parsedFeedback);
 
-        await fetch("/api/feedback/create", {
+        const feedbackCreateRes = await fetch("/api/feedback/create", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -305,6 +307,25 @@ const AgentInterview: React.FC<AgentInterviewProps> = ({ orgId, mode, isOrgUser,
             companyName: companyName,
           }),
         });
+
+        try {
+          if (feedbackCreateRes.ok) {
+            // Notify dashboard to update this conversation's company attempted flag optimistically
+            if (typeof window !== "undefined" && typeof CustomEvent === "function") {
+              try {
+                window.dispatchEvent(
+                  new CustomEvent("interviewsUpdated", {
+                    detail: { attempted: { interviewId: id, companyName } },
+                  })
+                );
+              } catch (e) {
+                console.warn("Could not dispatch interviewsUpdated attempted event", e);
+              }
+            }
+          }
+        } catch (e) {
+          console.warn("Error handling feedback create response", e);
+        }
       })();
 
       addToast({
@@ -321,6 +342,7 @@ const AgentInterview: React.FC<AgentInterviewProps> = ({ orgId, mode, isOrgUser,
       });
 
       await feedbackGenerationPromise;
+      setIsFeedbackGenerating(false);
 
       console.log("Interview ended. Navigating to feedback.");
       if (isOrgUser){
@@ -331,6 +353,7 @@ const AgentInterview: React.FC<AgentInterviewProps> = ({ orgId, mode, isOrgUser,
     } catch (error) {
       console.error("Error creating feedback:", error);
       feedbackGeneratedRef.current = false;
+      setIsFeedbackGenerating(false);
       addToast({
         title: "Error creating feedback",
         description:
@@ -1020,6 +1043,10 @@ const AgentInterview: React.FC<AgentInterviewProps> = ({ orgId, mode, isOrgUser,
   };
 
   const handleStartInterview = async () => {
+    if (isFeedbackGenerating) {
+      console.warn('Feedback generation in progress - cannot start interview');
+      return;
+    }
     console.log(isSubsciptionLoading, subscription?.remainingInterviews);
     if (loading) return;
     if (subscription?.remainingInterviews! < 1 && remainingFlexiCredits! < 1) {
@@ -1257,7 +1284,8 @@ const AgentInterview: React.FC<AgentInterviewProps> = ({ orgId, mode, isOrgUser,
                 <div className="relative group">
                   <button
                     onClick={handleStartInterview}
-                    className="px-6 py-3 rounded-full bg-green-600 hover:bg-green-500 text-white font-semibold transition-colors flex items-center gap-2"
+                    disabled={isFeedbackGenerating}
+                    className={`px-6 py-3 rounded-full bg-green-600 hover:bg-green-500 text-white font-semibold transition-colors flex items-center gap-2 ${isFeedbackGenerating ? 'opacity-50 cursor-not-allowed' : ''}`}
                   >
                     <svg
                       xmlns="http://www.w3.org/2000/svg"
@@ -1426,7 +1454,8 @@ const AgentInterview: React.FC<AgentInterviewProps> = ({ orgId, mode, isOrgUser,
             callStatus === CallStatus.FINISHED ? (
               <motion.button
                 onClick={handleStartInterview}
-                className="px-6 py-3 bg-gradient-to-r from-blue-500 to-blue-700 hover:from-blue-600 hover:to-blue-800 text-white font-bold text-md rounded-full shadow-lg transition-all duration-300 ease-in-out transform hover:scale-105 focus:outline-none focus:ring-4 focus:ring-blue-500 focus:ring-opacity-70"
+                disabled={isFeedbackGenerating}
+                className={`px-6 py-3 bg-gradient-to-r from-blue-500 to-blue-700 hover:from-blue-600 hover:to-blue-800 text-white font-bold text-md rounded-full shadow-lg transition-all duration-300 ease-in-out transform hover:scale-105 focus:outline-none focus:ring-4 focus:ring-blue-500 focus:ring-opacity-70 ${isFeedbackGenerating ? 'opacity-50 cursor-not-allowed' : ''}`}
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: 20 }}
