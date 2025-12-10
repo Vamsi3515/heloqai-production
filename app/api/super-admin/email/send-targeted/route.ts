@@ -46,7 +46,7 @@ export async function POST(req: Request) {
     console.log(`Emails will be sent to: ${recipientEmails.join(", ")}`);
 
     await resend.emails.send({
-        from: 'Eloqu AI <noreply.eloquaiapp.tech>',
+        from: 'support@heloqai.app',
         to: recipientEmails,
         subject: subject,
         html: body,
