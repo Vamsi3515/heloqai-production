@@ -1,8 +1,5 @@
 import { NextResponse } from 'next/server';
 
-// Note: This route relies on `pdf-parse` and `mammoth` packages for extraction.
-// Install them if not present: `npm i pdf-parse mammoth`
-
 export async function POST(req: Request) {
   try {
     const formData = await req.formData();

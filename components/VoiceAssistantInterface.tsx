@@ -387,8 +387,39 @@ const VoiceAssistantInterface: React.FC<{
               },
             });
 
-            await combinedPromise;
-            await fetchInterviews();
+            const combinedRes = await combinedPromise;
+            let jsonResponseJson: any = {};
+            try {
+              if (combinedRes.ok) {
+                jsonResponseJson = await combinedRes.json();
+              }
+            } catch (e) {
+              console.warn('Failed to parse jsonresponse for optimistic update', e);
+            }
+
+            const conversationId = jsonResponseJson?.conversationId || null;
+
+            if (conversationId && parsed) {
+              const optimisticInterview = {
+                interviewId: conversationId,
+                ...parsed,
+                createdAt: new Date().toISOString(),
+              };
+
+              try {
+                if (typeof window !== 'undefined' && typeof CustomEvent === 'function') {
+                  window.dispatchEvent(
+                    new CustomEvent('interviewsUpdated', {
+                      detail: { newInterviews: [optimisticInterview] },
+                    })
+                  );
+                }
+              } catch (e) {
+                console.warn('Could not dispatch interviewsUpdated event', e);
+              }
+            } else {
+              await fetchInterviews();
+            }
 
             addToast({
               title: "Interviews created successfully!",
