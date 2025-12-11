@@ -22,37 +22,91 @@ export async function POST(req: Request) {
         return NextResponse.json({ error: "Invalid request body. Rules, subject, and body are required." }, { status: 400 });
     }
 
-    // 3. Dynamically build the Firestore query based on the rules
-    let query: FirebaseFirestore.Query = db.collection('organisations');
+    // 3. Query both organisations and users collections based on the rules
+    const recipientEmails: string[] = [];
+
+    // Query organisations collection
+    let orgQuery: FirebaseFirestore.Query = db.collection('organisations');
     rules.forEach((rule: { field: string, operator: FirebaseFirestore.WhereFilterOp, value: any }) => {
-      // Basic validation for the rule
       if (rule.field && rule.operator && rule.value) {
-        query = query.where(rule.field, rule.operator, rule.value);
+        orgQuery = orgQuery.where(rule.field, rule.operator, rule.value);
       }
     });
 
-    // 4. Execute the query to get the target organisations
-    const snapshot = await query.get();
-    if (snapshot.empty) {
+    // Query users collection
+    let userQuery: FirebaseFirestore.Query = db.collection('users');
+    rules.forEach((rule: { field: string, operator: FirebaseFirestore.WhereFilterOp, value: any }) => {
+      if (rule.field && rule.operator && rule.value) {
+        userQuery = userQuery.where(rule.field, rule.operator, rule.value);
+      }
+    });
+
+    // 4. Execute both queries
+    const [orgSnapshot, userSnapshot] = await Promise.all([
+      orgQuery.get(),
+      userQuery.get()
+    ]);
+
+    // 5. Collect emails from organisations (admin.email)
+    if (!orgSnapshot.empty) {
+      orgSnapshot.docs.forEach(doc => {
+        const orgData = doc.data();
+        if (orgData.admin?.email) {
+          recipientEmails.push(orgData.admin.email);
+        }
+      });
+    }
+
+    // 6. Collect emails from individual users (email field)
+    if (!userSnapshot.empty) {
+      userSnapshot.docs.forEach(doc => {
+        const userData = doc.data();
+        if (userData.email) {
+          recipientEmails.push(userData.email);
+        }
+      });
+    }
+
+    // 7. Check if we have any recipients
+    if (recipientEmails.length === 0) {
         return NextResponse.json({ message: "No recipients found matching the criteria." });
     }
-    
-    // 5. Create a simple array of recipient email addresses
-    const recipientEmails = snapshot.docs.map(doc => doc.data().admin.email);
-    if (recipientEmails.length === 0) {
-        return NextResponse.json({ message: "Found matching organisations, but no admin emails were present." });
-    }
 
-    console.log(`Emails will be sent to: ${recipientEmails.join(", ")}`);
+    // 8. Remove duplicates (in case someone is both org admin and individual user)
+    const uniqueEmails = [...new Set(recipientEmails)];
 
-    await resend.emails.send({
-        from: 'support@heloqai.app',
-        to: recipientEmails,
+    console.log(`Emails will be sent to: ${uniqueEmails.join(", ")}`);
+    console.log(`Total recipients: ${uniqueEmails.length} (${orgSnapshot.size} organisations, ${userSnapshot.size} individual users)`);
+
+    // Send email using Resend
+    // NOTE: Using verified domain updates.heloqai.app
+    const { data, error } = await resend.emails.send({
+        from: 'HeloqAI <noreply@updates.heloqai.app>',
+        to: uniqueEmails,
         subject: subject,
         html: body,
     });
 
-    return NextResponse.json({ success: true, message: `Email campaign sent to ${recipientEmails.length} recipients.` });
+    if (error) {
+      console.error("Resend API error:", error);
+      return NextResponse.json({ 
+        success: false, 
+        error: "Failed to send emails", 
+        details: error 
+      }, { status: 500 });
+    }
+
+    console.log("Email sent successfully:", data);
+    return NextResponse.json({ 
+      success: true, 
+      message: `Email campaign sent to ${uniqueEmails.length} recipients (${orgSnapshot.size} organisations, ${userSnapshot.size} individual users).`,
+      emailIds: data,
+      stats: {
+        totalRecipients: uniqueEmails.length,
+        organisations: orgSnapshot.size,
+        individualUsers: userSnapshot.size
+      }
+    });
 
   } catch (error) {
     console.error("Error sending targeted email:", error);
