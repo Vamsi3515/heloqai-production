@@ -78,34 +78,109 @@ export async function POST(req: Request) {
     console.log(`Emails will be sent to: ${uniqueEmails.join(", ")}`);
     console.log(`Total recipients: ${uniqueEmails.length} (${orgSnapshot.size} organisations, ${userSnapshot.size} individual users)`);
 
-    // Send email using Resend
-    // NOTE: Using verified domain updates.heloqai.app
-    const { data, error } = await resend.emails.send({
-        from: 'HeloqAI <noreply@updates.heloqai.app>',
-        to: uniqueEmails,
-        subject: subject,
-        html: body,
-    });
-
-    if (error) {
-      console.error("Resend API error:", error);
-      return NextResponse.json({ 
-        success: false, 
-        error: "Failed to send emails", 
-        details: error 
-      }, { status: 500 });
+    // 9. Send emails with batching, retry logic, and concurrency optimization
+    interface EmailSendResult {
+      email: string;
+      status: string;
+      emailId?: string;
+      error?: any;
     }
 
-    console.log("Email sent successfully:", data);
+    interface Rule {
+      field: string;
+      operator: FirebaseFirestore.WhereFilterOp;
+      value: any;
+    }
+
+    const results: EmailSendResult[] = [];
+    let successCount = 0;
+    let errorCount = 0;
+    const BATCH_SIZE = 5; // Send 5 emails concurrently
+    const MAX_RETRIES = 2; // Retry failed emails up to 2 times
+    const RETRY_DELAY = 1000; // 1 second delay between retries
+
+    // Helper function to send a single email with retry logic
+    async function sendEmailWithRetry(email: string, retries = 0): Promise<{ email: string; status: string; emailId?: string; error?: any }> {
+      try {
+        const { data, error } = await resend.emails.send({
+          from: 'HeloqAI <noreply@updates.heloqai.app>',
+          to: email,
+          subject: subject,
+          html: body,
+        });
+
+        if (error) {
+          // Retry on failure if retries remaining
+          if (retries < MAX_RETRIES) {
+            console.log(`Retry ${retries + 1}/${MAX_RETRIES} for ${email}`);
+            await new Promise(resolve => setTimeout(resolve, RETRY_DELAY));
+            return sendEmailWithRetry(email, retries + 1);
+          }
+          console.error(`Failed to send to ${email} after ${MAX_RETRIES} retries:`, error);
+          return { email, status: 'error', error: error.message || error };
+        }
+
+        console.log(`✓ Email sent successfully to ${email}`);
+        return { email, status: 'sent', emailId: data?.id };
+      } catch (err) {
+        // Retry on exception if retries remaining
+        if (retries < MAX_RETRIES) {
+          console.log(`Retry ${retries + 1}/${MAX_RETRIES} for ${email} (exception)`);
+          await new Promise(resolve => setTimeout(resolve, RETRY_DELAY));
+          return sendEmailWithRetry(email, retries + 1);
+        }
+        console.error(`Exception sending to ${email} after ${MAX_RETRIES} retries:`, err);
+        return { email, status: 'error', error: (err as any).message || 'Unknown error' };
+      }
+    }
+
+    // Process emails in batches with concurrency
+    for (let i = 0; i < uniqueEmails.length; i += BATCH_SIZE) {
+      const batch = uniqueEmails.slice(i, i + BATCH_SIZE);
+      const batchNumber = Math.floor(i / BATCH_SIZE) + 1;
+      const totalBatches = Math.ceil(uniqueEmails.length / BATCH_SIZE);
+      
+      console.log(`\n📧 Processing batch ${batchNumber}/${totalBatches} (${batch.length} emails)...`);
+
+      // Send batch concurrently
+      const batchResults = await Promise.all(
+        batch.map(email => sendEmailWithRetry(email))
+      );
+
+      // Collect results
+      batchResults.forEach(result => {
+        results.push(result);
+        if (result.status === 'sent') {
+          successCount++;
+        } else {
+          errorCount++;
+        }
+      });
+
+      // Progress logging
+      const progress = Math.round(((i + batch.length) / uniqueEmails.length) * 100);
+      console.log(`Progress: ${successCount + errorCount}/${uniqueEmails.length} (${progress}%) - ✓ ${successCount} sent, ✗ ${errorCount} failed`);
+
+      // Rate limit protection: wait between batches (except for last batch)
+      if (i + BATCH_SIZE < uniqueEmails.length) {
+        console.log('Waiting 500ms before next batch...');
+        await new Promise(resolve => setTimeout(resolve, 500));
+      }
+    }
+
+    console.log(`\n✅ Campaign complete: ${successCount} sent, ${errorCount} failed out of ${uniqueEmails.length}`);
+
     return NextResponse.json({ 
-      success: true, 
-      message: `Email campaign sent to ${uniqueEmails.length} recipients (${orgSnapshot.size} organisations, ${userSnapshot.size} individual users).`,
-      emailIds: data,
+      success: successCount > 0,
+      message: `Email campaign completed: ${successCount} sent, ${errorCount} failed out of ${uniqueEmails.length} recipients (${orgSnapshot.size} organisations, ${userSnapshot.size} individual users).`,
       stats: {
         totalRecipients: uniqueEmails.length,
+        successCount,
+        errorCount,
         organisations: orgSnapshot.size,
         individualUsers: userSnapshot.size
-      }
+      },
+      results
     });
 
   } catch (error) {
