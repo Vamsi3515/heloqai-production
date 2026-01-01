@@ -689,7 +689,6 @@ const VoiceAssistantInterface: React.FC<{
 
   const onListenStart = useCallback(async () => {
     try {
-      console.log("[VoiceAssistant] onListenStart triggered");
       await requestMicPermission();
       isStoppedRef.current = false;
       setAssistantState("GREETING");
@@ -818,7 +817,6 @@ const VoiceAssistantInterface: React.FC<{
           <button
             onClick={() => {
               try {
-                console.log("[VoiceAssistant] Call button clicked");
                 onListenStart();
               } catch (err) {
                 console.error("[VoiceAssistant] Call click error:", err);
